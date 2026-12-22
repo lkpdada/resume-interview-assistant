@@ -1,0 +1,64 @@
+{
+  "record_id": "s_demo_in_progress",
+  "created_at": "2026-12-22T10:00:00+08:00",
+  "job_profile_snapshot": "Python 后端开发实习生（虚构岗位，仅用于演示）\n要求：熟悉 Python 与 SQL，能够说明项目中的个人职责。",
+  "resume_snapshot": "【虚构脱敏简历】林同学，某高校大三。\n课程项目：图书管理后端（虚构）。独立完成借阅接口、SQLite 表结构设计，并用课程提供的脚本做接口测试。未提供真实公司、学校或联系方式。",
+  "feedback_mode": "immediate",
+  "interview_state": {
+    "session_id": "s_demo_in_progress",
+    "job_profile": "Python 后端开发实习生（虚构岗位，仅用于演示）\n要求：熟悉 Python 与 SQL，能够说明项目中的个人职责。",
+    "resume_points": [
+      "课程图书管理项目：独立负责借阅接口与 SQLite 表结构",
+      "待补充：接口性能数据与异常处理细节"
+    ],
+    "feedback_mode": "immediate",
+    "status": "interviewing",
+    "question_count": 5,
+    "current_index": 1,
+    "questions": [
+      {
+        "question_id": "q1",
+        "text": "你在图书管理项目里独立负责哪一部分？请讲一个具体难点。",
+        "kind": "main",
+        "parent_question_id": null
+      },
+      {
+        "question_id": "q2",
+        "text": "借阅接口遇到并发借同一本书时，你如何避免重复借出？",
+        "kind": "main",
+        "parent_question_id": null
+      }
+    ],
+    "answers": [
+      "我独立写了借阅和归还接口。难点是同一本书被重复借出，我加了库存状态检查。不过当时只是课程演示，还没有实际并发测试数据。"
+    ],
+    "scores": [
+      78.0
+    ],
+    "report_ref": null,
+    "error": null
+  },
+  "question_feedbacks": [
+    {
+      "question_id": "q1",
+      "comment": "能说明个人职责和具体难点，但结果证据偏少；不要用设想的数据。",
+      "score": 78.0,
+      "dimension_scores": {
+        "岗位匹配": 80.0,
+        "表达逻辑": 76.0
+      },
+      "rubric_reasons": [
+        "明确区分了个人负责的后端接口（虚构样例）",
+        "提到库存状态检查这一具体行动",
+        "缺少可核实的测试结果，仅可给中等分"
+      ],
+      "evidence": [
+        "使用了“独立写了借阅和归还接口”“库存状态检查”等表述"
+      ],
+      "suggested_answer": "可按情境、任务、行动、结果补充：并发场景如何判断、测试了哪些情况、实际观察到什么；没有数据时说明测试范围，不编造提升比例。",
+      "confidence": "medium"
+    }
+  ],
+  "evaluation_report": null,
+  "display_status": "in_progress"
+}

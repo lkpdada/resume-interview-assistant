@@ -1,0 +1,20 @@
+# 本地环境、密钥与缓存
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+pytest-of-*/
+.streamlit/secrets.toml
+
+# 运行时生成的真实会话记录不提交；只用 data/samples 下脱敏样例。
+data/sessions/*.json
+data/sessions/*.tmp
+
+# 本地临时文件与编辑器文件
+*.tmp
+Thumbs.db
+.DS_Store
