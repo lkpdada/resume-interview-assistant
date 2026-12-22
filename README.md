@@ -14,14 +14,14 @@
 | 标准目录骨架 | 已建立 | `src/`、`scripts/`、`tests/`、`data/`、`docs/`、`.streamlit/` |
 | 独立 Python 环境与锁定版本 | 已建立 | `.venv` 仅本地使用，不提交；依赖见 `requirements.txt` |
 | 公共契约 v0.1 | 可用 | `src/contracts.py`：统一信封、错误码、示例数据结构 |
-| 模型调用封装 | 可用（离线测试通过；真实联网待验证） | `src/llm_client.py`：DeepSeek / OpenAI 兼容接口、有限重试、JSON 校验 |
+| 模型调用封装 | 可用（离线测试通过；基础真实联网冒烟通过） | `src/llm_client.py`：DeepSeek / OpenAI 兼容接口、有限重试、JSON 校验 |
 | 本地会话存储 F8 | 可用（v0.1） | `src/history_store.py`：安全 ID、原子写入、读取、列表、损坏隔离 |
 | 脱敏演示样例 | 可用 | `data/samples/s_demo_in_progress.json`、`s_demo_completed.json` |
 | 环境/链路自检 | 已提供 | `pytest`、`scripts/llm_smoke.py --offline`、`--live` |
 | 正式 Web 界面 F1–F8 | **未完成，成员 4 负责** | 当前 `app.py` 只是环境自检占位页 |
 | 简历解析、Prompt/面试、安全、完整评估 | **未完成，分别由成员 3/2/5 负责** | 本包只给样例与字段，不等于这些模块的交付 |
 
-**说明**：单元测试和离线冒烟使用模拟的 SDK 替身，不需要真实密钥、不联网，也不会产生费用。真实 API 联网调用尚未执行验证，记录要求见 `docs/开工交付说明.md`。向 `main` 推送或提交合并请求（Pull Request，以下简称 PR）时，GitHub Actions 会自动运行离线检查。
+**说明**：单元测试和离线冒烟使用模拟的 SDK 替身，不需要真实密钥、不联网，也不会产生费用。2026-12-22 已完成基础真实联网冒烟：`chat` 与 `chat_json` 均成功，实测模型、回复、用量与耗时见 `docs/开工交付说明.md` 第六节。这只证明当前网络、凭据、模型服务和基础调用可用，不代表后续业务 Prompt、诊断或面试评分效果已验收。向 `main` 推送或提交合并请求（Pull Request，以下简称 PR）时，GitHub Actions 会自动运行离线检查。
 
 ## 2. 目录结构
 
