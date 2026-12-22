@@ -66,9 +66,9 @@ def run_offline() -> int:
     if result["state"] != "success":
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 1
-    print("[离线自检] state=success（未联网、未调用真实 API）")
+    print("[离线自检] 返回状态：成功（state=success；未联网、未调用真实接口）")
     print("模型替身回复：", result["data"]["content"])
-    print("usage：", result["data"]["usage"])
+    print("用量统计（usage）：", result["data"]["usage"])
     return 0
 
 

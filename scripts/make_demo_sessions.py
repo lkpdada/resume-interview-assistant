@@ -24,6 +24,16 @@ from src.history_store import (  # noqa: E402
 SAMPLES_DIR = ROOT / "data" / "samples"
 TZ = timezone(timedelta(hours=8))
 
+# 仅用于控制台中文显示；写入 JSON 的反馈模式与显示状态仍使用公共契约枚举值。
+_FEEDBACK_MODE_LABELS = {
+    "immediate": "即时反馈",
+    "deferred": "结束后统一反馈",
+}
+_DISPLAY_STATUS_LABELS = {
+    "in_progress": "进行中",
+    "completed": "已完成",
+}
+
 
 def build_in_progress():
     record = create_session_record(
@@ -174,15 +184,19 @@ def main() -> int:
         if result["state"] != "success":
             print(result)
             return 1
-        print(f"saved: data/samples/{record.record_id}.json")
+        print(f"已保存：data/samples/{record.record_id}.json")
     listing = list_sessions(sessions_dir=SAMPLES_DIR)
     if listing["state"] != "success":
         print(listing)
         return 1
     for item in listing["data"]["sessions"]:
+        mode_label = _FEEDBACK_MODE_LABELS.get(item["feedback_mode"], item["feedback_mode"])
+        status_label = _DISPLAY_STATUS_LABELS.get(
+            item["display_status"], item["display_status"]
+        )
         print(
-            f"  {item['record_id']} | mode={item['feedback_mode']} | "
-            f"status={item['display_status']} | score={item['total_score']}"
+            f"  {item['record_id']} | 反馈模式：{mode_label} | "
+            f"显示状态：{status_label} | 总分：{item['total_score']}"
         )
     return 0
 

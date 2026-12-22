@@ -11,6 +11,16 @@ import streamlit as st
 from src.contracts import CONTRACT_VERSION
 from src.history_store import list_sessions
 
+# 中文仅用于界面显示；本地会话仍保存契约规定的英文枚举值，不能因翻译而改字段。
+_FEEDBACK_MODE_LABELS = {
+    "immediate": "即时反馈",
+    "deferred": "结束后统一反馈",
+}
+_DISPLAY_STATUS_LABELS = {
+    "in_progress": "进行中",
+    "completed": "已完成",
+}
+
 st.set_page_config(page_title="简历优化与模拟面试助手", page_icon="📝", layout="wide")
 st.title("简历优化与模拟面试助手")
 st.caption("组内开发骨架 · 开工解锁包 v0.1 · 成员 4 将在此实现正式交互界面")
@@ -30,9 +40,10 @@ listing = list_sessions(sessions_dir=samples_dir)
 st.subheader("可用脱敏样例（F8）")
 if listing["state"] == "success":
     for item in listing["data"]["sessions"]:
-        mode = "即时反馈" if item["feedback_mode"] == "immediate" else "结束后统一反馈"
+        mode = _FEEDBACK_MODE_LABELS.get(item["feedback_mode"], item["feedback_mode"])
+        status = _DISPLAY_STATUS_LABELS.get(item["display_status"], item["display_status"])
         st.write(
-            f"**{item['record_id']}** · {mode} · {item['display_status']} · "
+            f"**{item['record_id']}** · {mode} · {status} · "
             f"回答 {item['answered_count']}/{item['question_count']} · "
             f"综合得分 {item['total_score'] if item['total_score'] is not None else '待生成'}"
         )
