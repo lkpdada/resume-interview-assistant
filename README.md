@@ -4,7 +4,7 @@
 
 [![离线检查](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml)
 
-**GitHub 仓库：** <https://github.com/lkpdada/resume-interview-assistant> · 默认分支：`main` · 当前基线：阶段二开工解锁包 v0.1
+**GitHub 仓库：** <https://github.com/lkpdada/resume-interview-assistant> · 默认分支：`main`
 
 ## 1. 已完成项目及待完成目标
 
