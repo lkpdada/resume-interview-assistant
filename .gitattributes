@@ -1,0 +1,23 @@
+# 统一文本文件的换行规则，避免 Windows / macOS / Linux 协作时产生纯换行差异。
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.ini text eol=lf
+*.ps1 text eol=lf
+
+# 常见二进制资产不做换行转换。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.zip binary

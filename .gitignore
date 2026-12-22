@@ -8,6 +8,10 @@ __pycache__/
 *.log
 .pytest_cache/
 pytest-of-*/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 .streamlit/secrets.toml
 
 # 运行时生成的真实会话记录不提交；只用 data/samples 下脱敏样例。
@@ -16,5 +20,7 @@ data/sessions/*.tmp
 
 # 本地临时文件与编辑器文件
 *.tmp
+.idea/
+.vscode/
 Thumbs.db
 .DS_Store

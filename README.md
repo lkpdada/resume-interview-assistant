@@ -2,23 +2,27 @@
 
 《智能系统》课程大作业 · 结合大模型的求职辅导智能系统 · 组内工程仓库
 
+[![Offline checks](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml)
+
+**GitHub 仓库：** <https://github.com/lkpdada/resume-interview-assistant> · 默认分支：`main` · 当前基线：阶段二开工解锁包 v0.1
+
 ## 1. 先看这里：现在有什么、还差什么
 
-面向 6 人小组，本包解决统一字段先开发问题。
+面向 6 人小组，本仓库先解决统一字段与公共底座问题，各成员再按模块并行开发。
 
 | 项目 | 当前状态 | 位置 / 说明 |
 | --- | --- | --- |
 | 标准目录骨架 | 已建立 | `src/`、`scripts/`、`tests/`、`data/`、`docs/`、`.streamlit/` |
 | 独立 Python 环境与锁定版本 | 已建立 | `.venv` 仅本地使用，不提交；依赖见 `requirements.txt` |
 | 公共契约 v0.1 | 可用 | `src/contracts.py`：统一信封、错误码、示例数据结构 |
-| 模型调用封装 | 可用（已做离线测试） | `src/llm_client.py`：DeepSeek / OpenAI 兼容接口、有限重试、JSON 校验 |
+| 模型调用封装 | 可用（离线测试通过；真实联网待验证） | `src/llm_client.py`：DeepSeek / OpenAI 兼容接口、有限重试、JSON 校验 |
 | 本地会话存储 F8 | 可用（v0.1） | `src/history_store.py`：安全 ID、原子写入、读取、列表、损坏隔离 |
 | 脱敏演示样例 | 可用 | `data/samples/s_demo_in_progress.json`、`s_demo_completed.json` |
 | 环境/链路自检 | 已提供 | `pytest`、`scripts/llm_smoke.py --offline`、`--live` |
 | 正式 Web 界面 F1–F8 | **未完成，成员 4 负责** | 当前 `app.py` 只是环境自检占位页 |
 | 简历解析、Prompt/面试、安全、完整评估 | **未完成，分别由成员 3/2/5 负责** | 本包只给样例与字段，不等于这些模块的交付 |
 
-**说明**：单元测试使用假 SDK，不需要真实 Key，不会产生费用。真实模型调用是否通过见 `docs/开工交付说明.md` 的“验证记录”。
+**说明**：单元测试和离线冒烟使用假 SDK，不需要真实 Key、不联网，也不会产生费用。真实 API 联网调用尚未执行验证，记录要求见 `docs/开工交付说明.md`。向 `main` 推送或提交 Pull Request 时，GitHub Actions 会自动运行离线测试。
 
 ## 2. 目录结构
 
@@ -29,7 +33,11 @@ resume-interview-assistant/
 ├─ pytest.ini                    # 测试路径
 ├─ .env.example                  # 环境变量模板；无真实密钥
 ├─ .gitignore                    # 忽略 .env、.venv、缓存、真实会话
+├─ .gitattributes                # 统一文本换行、声明常见二进制文件
 ├─ app.py                        # Streamlit 占位页；成员 4 后续实现正式界面
+├─ .github/
+│  ├─ PULL_REQUEST_TEMPLATE.md   # PR 改动、验证与安全检查清单
+│  └─ workflows/ci.yml           # 推送 / PR 自动跑离线测试与冒烟
 ├─ src/
 │  ├─ __init__.py
 │  ├─ contracts.py               # 成员 1：公共契约 v0.1
@@ -58,9 +66,10 @@ resume-interview-assistant/
 
 项目基线：**Python 3.11 / 3.12**（当前 `.venv` 使用 3.12.14）。不需要 GPU，不需要数据库。
 
-如果当前目录已含 `.venv` 且 `pip list` 正常，可直接跳到第 4 节。新成员从仓库克隆后：
+如果当前目录已含 `.venv` 且 `pip list` 正常，可直接跳到第 4 节。新成员首次从 GitHub 克隆：
 
 ```powershell
+git clone https://github.com/lkpdada/resume-interview-assistant.git
 cd resume-interview-assistant
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -243,7 +252,34 @@ history = list_sessions()        # 按创建时间倒序，返回轻量摘要，
 
 共同约定：不要改名或删除公共字段；确需扩展先在组内同步。跨模块只交换约定字段，不读取其他模块内部实现。详见报告第 4、5、6、8 节。
 
-## 9. 安全与数据边界
+## 9. GitHub 协作流程
+
+仓库地址：<https://github.com/lkpdada/resume-interview-assistant>。`main` 保持随时可克隆、可测试、可演示；每人使用自己的工作分支，通过 Pull Request 合入，不直接在 `main` 上堆积未验证改动。
+
+| 成员 | 建议分支 | 主要改动范围 |
+| --- | --- | --- |
+| 1 组长 / 公共架构与模型接入 | `feat/infra-core` | `src/contracts.py`、`src/llm_client.py`、`src/history_store.py`、集成与评审 |
+| 2 Prompt / 面试状态机与评估 | `feat/interview-engine` | `src/prompts.py`、`src/interview.py` |
+| 3 简历解析与优化 | `feat/resume-optimizer` | `src/resume.py` 及对应自测 |
+| 4 产品与前端 | `feat/web-ui` | `app.py`、`src/ui.py` |
+| 5 测试、评估与安全 | `feat/tests-safety` | `src/safety.py`、`tests/`、评估脚本与结果 |
+| 6 文档、展示与归档 | `docs/report-demo` | `docs/`、报告、PPT、Demo 脚本与过程记录 |
+
+分支名可按实际需要调整，原则是**一人一支线、一个 PR 只做一件事**。第一次贡献的操作顺序：
+
+1. **准备分支**：先 `git clone https://github.com/lkpdada/resume-interview-assistant.git`，然后 `cd resume-interview-assistant`。之后每次开工先 `git switch main`、`git pull --ff-only`，再 `git switch -c feat/resume-optimizer main`（换成自己的分支名）。
+2. **本地开发并自检**：只改本人模块；运行 `pytest` 与相关脚本。需要给主分支演示的样例或接口变更要先同步给依赖它的成员。
+3. **提交前检查**：用 `git status` 和 `git diff` 核对改动，只 `git add` 本次相关文件；提交信息写清类型、模块、做了什么，例如 `feat(resume): parse docx paragraphs and tables`。
+4. **推送并开 PR**：`git push -u origin feat/resume-optimizer`；在 GitHub 打开 **Compare & pull request**，base 选 `main`、compare 选自己的分支，按模板填写改动、验证命令和证据。等待离线 CI 通过及至少一名相关模块负责人或组长审阅。
+5. **合并与同步**：组内确认后由审阅人合并（优先 **Create a merge commit**）；作者再 `git switch main`、`git pull --ff-only`，从最新 `main` 开下一次分支。图形界面的逐步操作见组长开题报告附录 A（GitHub Desktop + GitHub 网页）。
+
+协作红线：
+
+- 不提交 `.env`、`.streamlit/secrets.toml`、`.venv/`、真实简历、真实面试记录或未脱敏截图；**不要用 `git add -f` 强行加入被忽略的文件**。
+- 不覆盖别人的代码；发现冲突、未通过的测试或看不懂的提示先保留现场并找模块负责人/组长处理，不直接 `git reset --hard`、不强制推送。
+- 如真实 Key 被误推送到远端，立即到平台作废/轮换 Key；仅删除提交不能消除已泄露风险。
+
+## 10. 安全与数据边界
 
 - 真实 `.env`、`.streamlit/secrets.toml`、`.venv/`、真实会话 `data/sessions/*.json` 均不提交。
 - 样例、测试、PPT 只用虚构或彻底脱敏材料；不要上传真实姓名、电话、学校和公司信息。
