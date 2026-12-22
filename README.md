@@ -2,7 +2,7 @@
 
 《智能系统》课程大作业 · 结合大模型的求职辅导智能系统 · 组内工程仓库
 
-[![Offline checks](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml)
+[![离线检查](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lkpdada/resume-interview-assistant/actions/workflows/ci.yml)
 
 **GitHub 仓库：** <https://github.com/lkpdada/resume-interview-assistant> · 默认分支：`main` · 当前基线：阶段二开工解锁包 v0.1
 
@@ -22,7 +22,7 @@
 | 正式 Web 界面 F1–F8 | **未完成，成员 4 负责** | 当前 `app.py` 只是环境自检占位页 |
 | 简历解析、Prompt/面试、安全、完整评估 | **未完成，分别由成员 3/2/5 负责** | 本包只给样例与字段，不等于这些模块的交付 |
 
-**说明**：单元测试和离线冒烟使用假 SDK，不需要真实 Key、不联网，也不会产生费用。真实 API 联网调用尚未执行验证，记录要求见 `docs/开工交付说明.md`。向 `main` 推送或提交 Pull Request 时，GitHub Actions 会自动运行离线测试。
+**说明**：单元测试和离线冒烟使用模拟的 SDK 替身，不需要真实密钥、不联网，也不会产生费用。真实 API 联网调用尚未执行验证，记录要求见 `docs/开工交付说明.md`。向 `main` 推送或提交合并请求（Pull Request，以下简称 PR）时，GitHub Actions 会自动运行离线检查。
 
 ## 2. 目录结构
 
@@ -254,7 +254,7 @@ history = list_sessions()        # 按创建时间倒序，返回轻量摘要，
 
 ## 9. GitHub 协作流程
 
-仓库地址：<https://github.com/lkpdada/resume-interview-assistant>。`main` 保持随时可克隆、可测试、可演示；每人使用自己的工作分支，通过 Pull Request 合入，不直接在 `main` 上堆积未验证改动。
+仓库地址：<https://github.com/lkpdada/resume-interview-assistant>。`main` 保持随时可克隆、可测试、可演示；每人使用自己的工作分支，通过合并请求（PR）合入，不直接在 `main` 上堆积未验证改动。
 
 | 成员 | 建议分支 | 主要改动范围 |
 | --- | --- | --- |
@@ -270,8 +270,8 @@ history = list_sessions()        # 按创建时间倒序，返回轻量摘要，
 1. **准备分支**：先 `git clone https://github.com/lkpdada/resume-interview-assistant.git`，然后 `cd resume-interview-assistant`。之后每次开工先 `git switch main`、`git pull --ff-only`，再 `git switch -c feat/resume-optimizer main`（换成自己的分支名）。
 2. **本地开发并自检**：只改本人模块；运行 `pytest` 与相关脚本。需要给主分支演示的样例或接口变更要先同步给依赖它的成员。
 3. **提交前检查**：用 `git status` 和 `git diff` 核对改动，只 `git add` 本次相关文件；提交信息写清类型、模块、做了什么，例如 `feat(resume): parse docx paragraphs and tables`。
-4. **推送并开 PR**：`git push -u origin feat/resume-optimizer`；在 GitHub 打开 **Compare & pull request**，base 选 `main`、compare 选自己的分支，按模板填写改动、验证命令和证据。等待离线 CI 通过及至少一名相关模块负责人或组长审阅。
-5. **合并与同步**：组内确认后由审阅人合并（优先 **Create a merge commit**）；作者再 `git switch main`、`git pull --ff-only`，从最新 `main` 开下一次分支。图形界面的逐步操作见组长开题报告附录 A（GitHub Desktop + GitHub 网页）。
+4. **推送并开 PR**：`git push -u origin feat/resume-optimizer`；在 GitHub 打开绿色的 **Compare & pull request**（比较并创建合并请求），基准分支（base）选 `main`、比较分支（compare）选自己的分支，按模板填写改动、验证命令和证据。等待离线持续集成（CI）通过及至少一名相关模块负责人或组长审阅。
+5. **合并与同步**：组内确认后由审阅人合并（优先 **Create a merge commit**，即创建合并提交并保留完整历史）；作者再 `git switch main`、`git pull --ff-only`，从最新 `main` 开下一次分支。图形界面的逐步操作见组长开题报告附录 A（GitHub Desktop + GitHub 网页）。
 
 协作红线：
 

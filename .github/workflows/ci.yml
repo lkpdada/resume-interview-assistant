@@ -1,4 +1,4 @@
-name: Offline checks
+name: 离线检查
 
 on:
   push:
@@ -11,27 +11,27 @@ permissions:
 
 jobs:
   offline-tests:
-    name: Pytest and offline smoke
+    name: 离线单元测试与模型调用冒烟
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
     steps:
-      - name: Check out repository
+      - name: 检出仓库代码
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: 配置 Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - name: Install pinned dependencies
+      - name: 安装锁定版本的依赖
         run: python -m pip install -r requirements.txt
 
-      - name: Run offline tests
+      - name: 运行离线单元测试
         run: python -m pytest -q
 
-      - name: Run offline LLM client smoke test
+      - name: 运行离线模型调用冒烟检查
         run: python scripts/llm_smoke.py --offline
