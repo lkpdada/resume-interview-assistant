@@ -1,53 +1,115 @@
-"""Streamlit 入口占位页（成员 4 负责实现正式 F1–F8 界面）。
+# -*- coding: utf-8 -*-
+r"""简历优化与模拟面试助手 —— Streamlit 正式 Web 入口（成员 4）。
 
-成员 1 的开工解锁包只保证依赖可导入、样例可读取；本文件用于确认环境可用，
-不是最终演示界面，也不会主动调用模型或产生费用。
+职责边界（项目分工表 / README 第 2、8 节）：
+- 本文件只负责页面元信息与视觉样式，全部 F1–F8 交互逻辑在 src/ui.py。
+- 不拼 Prompt、不调用 llm_client、不硬编码密钥、不改动公共契约字段。
+- 业务模块尚未合入时，src/ui.py 以「样例演练」模式使用虚构脱敏样例渲染，
+  展示内容明确标注为样例，不冒充真实模型输出。
+
+启动方式（项目根目录）：
+    .venv\Scripts\python.exe -m streamlit run app.py
 """
 
-from pathlib import Path
+from __future__ import annotations
 
 import streamlit as st
 
-from src.contracts import CONTRACT_VERSION
-from src.history_store import list_sessions
+from src import ui
 
-# 中文仅用于界面显示；本地会话仍保存契约规定的英文枚举值，不能因翻译而改字段。
-_FEEDBACK_MODE_LABELS = {
-    "immediate": "即时反馈",
-    "deferred": "结束后统一反馈",
-}
-_DISPLAY_STATUS_LABELS = {
-    "in_progress": "进行中",
-    "completed": "已完成",
-}
-
-st.set_page_config(page_title="简历优化与模拟面试助手", page_icon="📝", layout="wide")
-st.title("简历优化与模拟面试助手")
-st.caption("组内开发骨架 · 开工解锁包 v0.1 · 成员 4 将在此实现正式交互界面")
-
-st.subheader("当前可用基础模块")
-st.markdown(
-    f"""
-- 公共契约 **v{CONTRACT_VERSION}**：统一信封、错误码、共享数据结构。
-- 模型调用：`src/llm_client.py`，支持非流式对话与结构化 JSON 校验。
-- 本地持久化：`src/history_store.py`，读写、列表、损坏文件隔离。
-- 本页面仅为环境自检占位；请勿把样例结果当成本组真实验收记录。
-"""
+# 必须在任何 st.* 渲染调用之前设置页面元信息
+st.set_page_config(
+    page_title="简历优化与模拟面试助手",
+    page_icon="📝",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-samples_dir = Path(__file__).resolve().parent / "data" / "samples"
-listing = list_sessions(sessions_dir=samples_dir)
-st.subheader("可用脱敏样例（F8）")
-if listing["state"] == "success":
-    for item in listing["data"]["sessions"]:
-        mode = _FEEDBACK_MODE_LABELS.get(item["feedback_mode"], item["feedback_mode"])
-        status = _DISPLAY_STATUS_LABELS.get(item["display_status"], item["display_status"])
-        st.write(
-            f"**{item['record_id']}** · {mode} · {status} · "
-            f"回答 {item['answered_count']}/{item['question_count']} · "
-            f"综合得分 {item['total_score'] if item['total_score'] is not None else '待生成'}"
-        )
-else:
-    st.error(listing["message"])
+# 视觉样式：深蓝底色 + 香槟金点缀、圆角卡片与胶囊按钮；仅影响展示，不涉及业务逻辑
+st.markdown(
+    """
+    <style>
+    :root {
+        --navy: #132238;
+        --navy-soft: #1d3452;
+        --gold: #b89a6a;
+        --gold-soft: #f5ede0;
+        --muted: #64748b;
+        --line: #e3e8ef;
+        --bg: #f6f8fb;
+    }
+    .stApp { background-color: var(--bg); }
+    .block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1320px; }
 
-st.info("下一步由成员 4 按公共字段渲染正式页面；成员 2/3/5 可先用样例并行开发。")
+    .ui-hero {
+        background: linear-gradient(120deg, var(--navy) 0%, var(--navy-soft) 100%);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 22px 28px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(184,154,106,0.35);
+    }
+    .ui-hero h1 { margin: 0 0 6px 0; font-size: 1.6rem; font-weight: 700; letter-spacing: .02em; }
+    .ui-hero p { margin: 0; color: #d7e2f0; font-size: .92rem; }
+    .ui-badge {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 600;
+        letter-spacing: .03em;
+        margin-left: 10px;
+        vertical-align: middle;
+    }
+    .ui-badge-demo { background: var(--gold-soft); color: #8a6c3d; border: 1px solid var(--gold); }
+    .ui-badge-backend { background: #e3f4ec; color: #1e6b4a; border: 1px solid #9fd6bc; }
+
+    .ui-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ui-step {
+        padding: 7px 16px; border-radius: 999px; font-size: .84rem;
+        background: #ffffff; color: var(--muted); border: 1px solid var(--line);
+    }
+    .ui-step-active {
+        background: var(--navy); color: #ffffff; border-color: var(--navy); font-weight: 600;
+    }
+    .ui-step-done {
+        background: var(--gold-soft); color: #8a6c3d; border-color: #e3cda9;
+    }
+
+    .ui-section {
+        background: #ffffff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px 22px; margin-bottom: 16px;
+    }
+    .ui-section-title {
+        font-size: 1.05rem; font-weight: 700; color: var(--navy);
+        margin: 0 0 4px 0; padding-left: 12px; border-left: 4px solid var(--gold);
+    }
+    .ui-section-sub { font-size: .84rem; color: var(--muted); margin: 0 0 14px 16px; }
+
+    div.stButton > button:first-child, div.stDownloadButton > button:first-child {
+        border-radius: 999px; padding: 8px 22px; font-weight: 600;
+        border: 1px solid var(--navy);
+    }
+    div.stButton > button[kind="primary"]:first-child {
+        background: var(--navy); color: #ffffff; border-color: var(--navy);
+    }
+    div.stButton > button[kind="primary"]:first-child:hover {
+        background: var(--navy-soft); color: #ffffff; border-color: var(--gold);
+    }
+
+    .ui-compare-original {
+        background: #fbf4f4; border: 1px solid #efd6d6; border-radius: 12px; padding: 12px 16px;
+    }
+    .ui-compare-suggested {
+        background: #f2f8f4; border: 1px solid #cde5d6; border-radius: 12px; padding: 12px 16px;
+    }
+    .ui-label { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+
+    [data-testid="stSidebar"] { background-color: #ffffff; border-right: 1px solid var(--line); }
+    [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+ui.main()
