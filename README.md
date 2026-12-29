@@ -18,10 +18,11 @@
 | 本地会话存储 F8 | 可用（v0.1） | `src/history_store.py`：安全 ID、原子写入、读取、列表、损坏隔离 |
 | 脱敏演示样例 | 可用 | `data/samples/s_demo_in_progress.json`、`s_demo_completed.json` |
 | 环境/链路自检 | 已提供 | `pytest`、`scripts/llm_smoke.py --offline`、`--live` |
+| Prompt 模板与面试引擎 | 已交付（离线测试通过；真实联网待配 Key 复测） | `src/prompts.py`：三类角色 × v1–v3；`src/interview.py`：开场—提问—追问—反馈—报告，支持即时/延迟反馈与 F8 自动保存 |
 | 正式 Web 界面 F1–F8 | **未完成，成员 4 负责** | 当前 `app.py` 只是环境自检占位页 |
-| 简历解析、Prompt/面试、安全、完整评估 | **未完成，分别由成员 3/2/5 负责** | 本包只给样例与字段，不等于这些模块的交付 |
+| 简历解析、安全、完整评估 | **未完成，分别由成员 3/5 负责** | 本包只给样例与字段，不等于这些模块的交付 |
 
-**说明**：单元测试和离线冒烟使用模拟的 SDK 替身，不需要真实密钥、不联网，也不会产生费用。2026-12-22 已完成基础真实联网冒烟：`chat` 与 `chat_json` 均成功，实测模型、回复、用量与耗时见 `docs/开工交付说明.md` 第六节。这只证明当前网络、凭据、模型服务和基础调用可用，不代表后续业务 Prompt、诊断或面试评分效果已验收。向 `main` 推送或提交合并请求（Pull Request，以下简称 PR）时，GitHub Actions 会自动运行离线检查。
+**说明**：单元测试和离线冒烟使用模拟的 SDK 替身，不需要真实密钥、不联网，也不会产生费用。2026-12-22 已完成基础真实联网冒烟：`chat` 与 `chat_json` 均成功，实测模型、回复、用量与耗时见 `docs/开工交付说明.md` 第六节。这只证明当前网络、凭据、模型服务和基础调用可用，不代表后续业务 Prompt、诊断或面试评分效果已验收。成员 2 的 Prompt/面试引擎已于 2026-12-28 交付并通过离线测试；真实模型走查入口为 `scripts/interview_smoke.py --live`，未配置 `LLM_API_KEY` 时不应把离线走查当作在线效果结论。向 `main` 推送或提交合并请求（Pull Request，以下简称 PR）时，GitHub Actions 会自动运行离线检查。
 
 ## 2. 目录结构
 
@@ -41,25 +42,32 @@ resume-interview-assistant/
 │  ├─ __init__.py
 │  ├─ contracts.py               # 成员 1：公共契约 v0.1
 │  ├─ llm_client.py              # 成员 1：统一模型调用
-│  └─ history_store.py           # 成员 1：F8 本地会话读写
+│  ├─ history_store.py           # 成员 1：F8 本地会话读写
+│  ├─ prompts.py                 # 成员 2：三类角色 Prompt 与三个迭代版本
+│  └─ interview.py               # 成员 2：面试状态机、评分与综合报告
 ├─ scripts/
 │  ├─ llm_smoke.py               # 离线 / 真实调用冒烟
+│  ├─ interview_smoke.py         # 成员 2：面试引擎离线 / 真实冒烟
 │  └─ make_demo_sessions.py      # 重新生成两份虚构脱敏样例
 ├─ tests/
 │  ├─ test_contracts.py
 │  ├─ test_llm_client.py         # 离线桩测试：成功、重试、异常、JSON 校验
-│  └─ test_history_store.py      # 往返、排序、损坏文件、原子写失败
+│  ├─ test_history_store.py      # 往返、排序、损坏文件、原子写失败
+│  ├─ test_prompts.py            # 成员 2：Prompt 版本与消息组装
+│  └─ test_interview.py          # 成员 2：面试流程离线测试
 ├─ data/
 │  ├─ samples/                   # 可提交的虚构脱敏样例 JSON
 │  └─ sessions/                  # 运行时真实会话，仅本地，*.json 已被忽略
 ├─ docs/
 │  ├─ 开工交付说明.md            # 本次交付、验证与交接
+│  ├─ member2_交付说明.md        # 成员 2：接口、验证与协作注意
+│  ├─ member2_prompt_iterations.md # 成员 2：三轮 Prompt 迭代记录
 │  ├─ meetings/                  # 会议/协作备忘
 │  └─ screenshots/               # 后续真实运行截图
 └─ .streamlit/config.toml        # 关闭使用统计；基础主题色
 ```
 
-> 其他成员后续把代码放到对应位置即可：成员 2 → `src/prompts.py`、`src/interview.py`；成员 3 → `src/resume.py`；成员 4 → `app.py`、`src/ui.py`；成员 5 → `src/safety.py`、`tests/`；成员 6 → `docs/`、报告与 PPT。
+> 其余成员后续把代码放到对应位置即可：成员 3 → `src/resume.py`；成员 4 → `app.py`、`src/ui.py`；成员 5 → `src/safety.py`、`tests/`；成员 6 → `docs/`、报告与 PPT。成员 2 的 Prompt/面试引擎已交付，接口见 `docs/member2_交付说明.md`。
 
 ## 3. 环境准备
 
@@ -189,6 +197,31 @@ if result["state"] == "success":
 
 重试退避为 `backoff_seconds × 2^attempt`，默认 `0.5s、1s`。`OpenAI(..., max_retries=0)` 禁用了 SDK 自带重试，避免重复叠加。异常只映射为安全提示，不把上游 `message`、请求头、Key 直接返回或打印。
 
+### 5.5 面试引擎（成员 2）
+
+`src/interview.py` 在三类 Prompt 之上实现开场—提问—追问—评分—复盘。推荐用 `InterviewEngine` 按会话 ID 连续调用；也可直接使用模块级函数：
+
+```python
+from src.interview import InterviewEngine
+
+engine = InterviewEngine()
+started = engine.start(job_profile="...", resume="...", feedback_mode="immediate", question_count=5)
+session_id = started["data"]["session_id"]
+print(started["data"]["opening"], started["data"]["question"]["text"])
+
+result = engine.submit(session_id, "候选人的回答")
+# result["data"]["feedback"]：即时模式的逐题反馈；result["data"]["question"]：下一问
+# result["data"]["completed"] 为 True 时，result["data"]["report"] 即综合报告
+
+finished = engine.finish(session_id)   # 提前结束 / 补生成报告
+```
+
+- 主问题数量由 `question_count`（3–8）控制；每个主问题最多追问一次，追问以 `kind="follow_up"` 追加，不计入主问题配额。
+- `feedback_mode="immediate"` 每题后给反馈；`"deferred"` 在结束时统一评分。
+- 开始面试后 Prompt 版本随会话固定；续问、逐题反馈和报告默认沿用该版本，显式传入不一致版本会返回 `CONFIG_ERROR`。
+- 评分维度为岗位匹配、表达逻辑、专业能力、真实性与证据，权重见 `DIMENSION_WEIGHTS`；总分由引擎计算。
+- 每一步成功自动保存到 `data/sessions/`；模型失败不写入半份状态。接口细节、验证与限制见 `docs/member2_交付说明.md`，三轮 Prompt 迭代见 `docs/member2_prompt_iterations.md`。
+
 ## 6. 本地会话存储 F8（给成员 2/4/5）
 
 ```python
@@ -243,7 +276,7 @@ history = list_sessions()        # 按创建时间倒序，返回轻量摘要，
 
 | 成员 | 现在就可以开始 | 依赖本包的部分 |
 | --- | --- | --- |
-| 2 Prompt/面试 | 三类角色模板、状态机、rubric 草稿 | `InterviewState`、`QuestionFeedback`、`EvaluationReport` 字段；模型统一走 `LLMClient.chat_json` |
+| 2 Prompt/面试 | 已交付 `src/prompts.py`、`src/interview.py`；接口、验证与限制见 `docs/member2_交付说明.md` | `InterviewState`、`QuestionFeedback`、`EvaluationReport` 字段；模型统一走 `LLMClient.chat_json` |
 | 3 简历优化 | 虚构 JD/简历样例、DOCX 段落/表格解析、改写输出 | `ResumeAnalysis`、`MatchItem`、`RewritePair`；先保证字段与脱敏约束 |
 | 4 前端 | 页面线框、状态与空态/错误态、历史列表 | 直接渲染 `data/samples` 两份 JSON；模型调用不得在前端直接拼 SDK |
 | 5 测试/安全 | 测试矩阵、提示词注入/超范围用例、统计脚本 | 可直接断言 `fail` 信封、用 `history_store` 做损坏/越界测试；至少一项安全措施用真实运行结果验收 |
