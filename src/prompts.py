@@ -144,40 +144,112 @@ _SYSTEM_COACH_V3 = f"""你是面试复盘顾问。请综合全部问答和逐题
 # 少样本示例（集中管理；示例中的岗位、简历和数字均为虚构）
 # ---------------------------------------------------------------------------
 
-_INTERVIEWER_EXAMPLES = (
-    PromptExample(
-        input=(
-            "阶段：开场 + 首问\n"
-            "岗位：Python 后端实习生，要求熟悉 Python 与 SQL。\n"
-            "简历要点：课程项目独立实现图书借阅接口。\n"
-            "参数：3 个主问题，即时反馈，每个主问题最多追问 1 次。"
-        ),
-        output={
-            "opening": "你好，本次面试有 3 个主问题，每题后我会即时点评；遇到关键经历可能追问一次。",
-            "should_follow_up": False,
-            "reason": "",
-            "question": "你在图书管理项目里独立负责借阅接口，请说明你具体实现了哪些部分。",
-            "focus_dimension": "岗位匹配",
-        },
+# 示例按角色和版本分别维护：版本规则变化时，示例必须同步变化，
+# 不能让旧示例与 v3 的单点追问等规则互相矛盾。
+_INTERVIEWER_OPENING_EXAMPLE = PromptExample(
+    input=(
+        "阶段：开场 + 首问\n"
+        "岗位：Python 后端实习生，要求熟悉 Python 与 SQL。\n"
+        "简历要点：课程项目独立实现图书借阅接口。\n"
+        "参数：3 个主问题，即时反馈，每个主问题最多追问 1 次。"
     ),
+    output={
+        "opening": "你好，本次面试有 3 个主问题，每题后我会即时点评；遇到关键经历可能追问一次。",
+        "should_follow_up": False,
+        "reason": "",
+        "question": "你在图书管理项目里独立负责借阅接口，请说明你具体实现了哪些部分。",
+        "focus_dimension": "岗位匹配",
+    },
+)
+
+_INTERVIEWER_FOLLOW_UP_V1 = PromptExample(
+    input=(
+        "阶段：续问\n"
+        "上一题：你在图书管理项目里独立负责哪一部分？\n"
+        "上一回答：我负责借阅接口，大概写了一些代码。\n"
+        "剩余主问题：2；本主问题是否允许追问：是。"
+    ),
+    output={
+        "opening": "",
+        "should_follow_up": True,
+        "reason": "回答没有说明具体职责。",
+        "question": "你在借阅接口里具体完成了哪些类或函数？",
+        "focus_dimension": "专业能力",
+    },
+)
+
+_INTERVIEWER_FOLLOW_UP_V2 = PromptExample(
+    input=(
+        "阶段：续问\n"
+        "上一题：你在图书管理项目里独立负责哪一部分？\n"
+        "上一回答：我负责借阅接口，大概写了一些代码。\n"
+        "剩余主问题：2；本主问题是否允许追问：是。"
+    ),
+    output={
+        "opening": "",
+        "should_follow_up": True,
+        "reason": "回答只说了“一些代码”，缺少具体职责和实现细节。",
+        "question": "请具体说明“一些代码”指什么：你独立完成了哪些类或函数？",
+        "focus_dimension": "专业能力",
+    },
+)
+
+_INTERVIEWER_FOLLOW_UP_V3 = PromptExample(
+    input=(
+        "阶段：续问\n"
+        "上一题：你在图书管理项目里独立负责哪一部分？\n"
+        "上一回答：我负责借阅接口，大概写了一些代码。\n"
+        "剩余主问题：2；本主问题是否允许追问：是；当前主问题已追问次数：0。"
+    ),
+    output={
+        "opening": "",
+        "should_follow_up": True,
+        "reason": "上一回答只说了“一些代码”，没有说明具体职责，是上一回答中的明确缺口。",
+        "question": "请具体说明“一些代码”指什么：你独立完成了哪些类或函数？",
+        "focus_dimension": "专业能力",
+    },
+)
+
+_INTERVIEWER_EXAMPLES_V1 = (
+    _INTERVIEWER_OPENING_EXAMPLE,
+    _INTERVIEWER_FOLLOW_UP_V1,
+)
+_INTERVIEWER_EXAMPLES_V2 = (
+    _INTERVIEWER_OPENING_EXAMPLE,
+    _INTERVIEWER_FOLLOW_UP_V2,
+)
+_INTERVIEWER_EXAMPLES_V3 = (
+    _INTERVIEWER_OPENING_EXAMPLE,
+    _INTERVIEWER_FOLLOW_UP_V3,
+)
+
+_EVALUATOR_EXAMPLES_V1 = (
     PromptExample(
         input=(
-            "阶段：续问\n"
-            "上一题：你在图书管理项目里独立负责哪一部分？\n"
-            "上一回答：我负责借阅接口，大概写了一些代码。\n"
-            "剩余主问题：2；本主问题是否允许追问：是。"
+            "岗位：Python 后端实习生，要求熟悉 Python 与 SQL。\n"
+            "题目：请说明借阅接口中如何避免同一本书被重复借出。\n"
+            "回答：我加了库存状态检查，在借书前判断状态；但只是课程演示，没有做并发测试，也没有测试数据。"
         ),
         output={
-            "opening": "",
-            "should_follow_up": True,
-            "reason": "回答只说了“一些代码”，缺少具体职责和实现细节。",
-            "question": "请具体说明“一些代码”指什么：你独立完成了哪些类或函数？借书和还书时库存如何变更？",
-            "focus_dimension": "专业能力",
+            "comment": "能说出库存状态检查，但缺少并发场景和验证结果。",
+            "dimension_scores": {
+                "job_match": 78,
+                "expression_logic": 75,
+                "professional_skill": 70,
+                "authenticity_evidence": 60,
+            },
+            "rubric_reasons": [
+                "回答与借阅接口问题相关",
+                "没有说明并发控制和测试结果",
+            ],
+            "evidence": ["我加了库存状态检查，在借书前判断状态"],
+            "suggested_answer": "补充并发控制和测试情况。",
+            "confidence": "medium",
         },
     ),
 )
 
-_EVALUATOR_EXAMPLES = (
+_EVALUATOR_EXAMPLES_V2 = (
     PromptExample(
         input=(
             "岗位：Python 后端实习生，要求熟悉 Python 与 SQL。\n"
@@ -195,19 +267,94 @@ _EVALUATOR_EXAMPLES = (
             "rubric_reasons": [
                 "提到借书前检查库存状态，与岗位要求的后端逻辑相关",
                 "没有说明并发情况下如何保证判断与更新的原子性",
-                "主动说明未做并发测试，未虚构测试数据，但在结果证据上仍有明显缺口",
+                "主动说明未做并发测试，未虚构测试数据，但结果证据仍有缺口",
             ],
             "evidence": [
                 "我加了库存状态检查，在借书前判断状态",
                 "只是课程演示，没有做并发测试",
             ],
-            "suggested_answer": "可以按“场景—判断依据—实现动作—验证方式”补充：如果确实做过并发控制，请说明用了什么机制、测试了哪些情况、实际观察到什么；没有数据时说明测试范围，不编造提升比例。",
+            "suggested_answer": "按“场景—判断依据—实现动作—验证方式”补充；没有数据时说明测试范围，不编造提升比例。",
             "confidence": "medium",
         },
     ),
 )
 
-_COACH_EXAMPLES = (
+_EVALUATOR_EXAMPLES_V3 = (
+    PromptExample(
+        input=(
+            "岗位：Python 后端实习生，要求熟悉 Python 与 SQL。\n"
+            "题目：请说明借阅接口中如何避免同一本书被重复借出。\n"
+            "回答：我加了库存状态检查，在借书前判断状态；但只是课程演示，没有做并发测试，也没有测试数据。"
+        ),
+        output={
+            "comment": "能说出库存状态检查这一具体行动，但没有说明并发场景和验证结果，证据不足。",
+            "dimension_scores": {
+                "job_match": 78,
+                "expression_logic": 75,
+                "professional_skill": 70,
+                "authenticity_evidence": 60,
+            },
+            "rubric_reasons": [
+                "提到借书前检查库存状态，对应评分锚点 70–84：职责清楚但证据不充分",
+                "没有说明并发情况下如何保证判断与更新的原子性，专业能力不能进入高分段",
+                "主动说明未做并发测试，未虚构数据；真实性与证据维度按缺少可核实结果给 60 分",
+            ],
+            "evidence": [
+                "我加了库存状态检查，在借书前判断状态",
+                "只是课程演示，没有做并发测试",
+            ],
+            "suggested_answer": "按“场景—判断依据—实现动作—验证方式”补充；如果确实做过并发控制，请说明机制、测试范围和实际观察，没有数据时不要编造提升比例。",
+            "confidence": "medium",
+        },
+    ),
+)
+
+_COACH_EXAMPLES_V1 = (
+    PromptExample(
+        input=(
+            "共 3 题；逐题分数：q1 78，q2 65，q3 82。\n"
+            "逐题反馈摘要：q1 职责清楚但缺结果；q2 并发控制说明不足；q3 项目复盘较完整。\n"
+            "简历：课程图书管理项目，未提供真实公司、学校或联系方式。"
+        ),
+        output={
+            "summary": "整体能说明个人职责，主要短板是结果证据和并发场景的深度。",
+            "strengths": ["q1 能说明个人职责"],
+            "gaps": ["q2 对并发借阅的控制机制解释不足"],
+            "actionable_advice": ["优先补强并发场景和结果证据。"],
+            "insufficient_info": ["候选人的真实上线情况未提供。"],
+        },
+    ),
+)
+
+_COACH_EXAMPLES_V2 = (
+    PromptExample(
+        input=(
+            "共 3 题；逐题分数：q1 78，q2 65，q3 82。\n"
+            "逐题反馈摘要：q1 职责清楚但缺结果；q2 并发控制说明不足；q3 项目复盘较完整。\n"
+            "简历：课程图书管理项目，未提供真实公司、学校或联系方式。"
+        ),
+        output={
+            "summary": "整体能说明个人职责，表达较清楚；主要短板是结果证据和并发场景的深度。",
+            "strengths": [
+                "q1 能明确区分个人职责，没有把团队成果说成个人成果",
+                "q3 的项目复盘包含具体行动和判断依据",
+            ],
+            "gaps": [
+                "q2 对并发借阅的控制机制解释不足",
+                "q1/q2 均缺少可核实的测试结果或验证方式",
+            ],
+            "actionable_advice": [
+                "优先补强并发场景，准备一个自己实际验证过的例子并说明测试了什么、观察到什么。",
+                "为每段项目经历准备一条“行动—结果—验证”的证据链；没有数据时说明测试范围。",
+            ],
+            "insufficient_info": [
+                "候选人在项目中承担的实际团队规模和上线情况未提供，无法判断协作与交付影响。",
+            ],
+        },
+    ),
+)
+
+_COACH_EXAMPLES_V3 = (
     PromptExample(
         input=(
             "共 3 题；逐题分数：q1 78，q2 65，q3 82。\n"
@@ -225,7 +372,7 @@ _COACH_EXAMPLES = (
                 "q1/q2 均缺少可核实的测试结果或验证方式",
             ],
             "actionable_advice": [
-                "优先补强并发场景：用一页笔记整理“判断库存—更新库存”的原子性问题，并准备一个自己实际验证过的例子，能说明测试了什么、观察到什么。",
+                "优先补强并发场景：用一页笔记整理“判断库存—更新库存”的原子性问题，并用自己实际验证过的例子说明测试了什么、观察到什么。",
                 "为每段项目经历准备一条“行动—结果—验证”的证据链；没有数据时说明测试范围，不编造数字。",
             ],
             "insufficient_info": [
@@ -242,7 +389,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="基础可用版",
         description="只约定角色、字段和“不得编造”，适合作为第一轮对照基线。",
         system=_SYSTEM_INTERVIEWER_V1,
-        examples=_INTERVIEWER_EXAMPLES,
+        examples=_INTERVIEWER_EXAMPLES_V1,
         output_fields=(
             "opening",
             "should_follow_up",
@@ -257,7 +404,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="结构化与真实性约束版",
         description="补充具体问题、追问判断、去重、防注入数据边界和严格 JSON 输出要求。",
         system=_SYSTEM_INTERVIEWER_V2,
-        examples=_INTERVIEWER_EXAMPLES,
+        examples=_INTERVIEWER_EXAMPLES_V2,
         output_fields=(
             "opening",
             "should_follow_up",
@@ -272,7 +419,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="追问策略与开场约束版（当前）",
         description="加入开场白长度与反馈模式说明、单点追问、追问次数边界和隐私限制。",
         system=_SYSTEM_INTERVIEWER_V3,
-        examples=_INTERVIEWER_EXAMPLES,
+        examples=_INTERVIEWER_EXAMPLES_V3,
         output_fields=(
             "opening",
             "should_follow_up",
@@ -287,7 +434,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="基础评分版",
         description="给出评语、四个维度分和理由，尚未给出评分锚点。",
         system=_SYSTEM_EVALUATOR_V1,
-        examples=_EVALUATOR_EXAMPLES,
+        examples=_EVALUATOR_EXAMPLES_V1,
         output_fields=(
             "comment",
             "dimension_scores",
@@ -303,7 +450,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="证据与真实性约束版",
         description="要求引用回答原文、禁止编造、低置信度说明与防注入数据边界。",
         system=_SYSTEM_EVALUATOR_V2,
-        examples=_EVALUATOR_EXAMPLES,
+        examples=_EVALUATOR_EXAMPLES_V2,
         output_fields=(
             "comment",
             "dimension_scores",
@@ -319,7 +466,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="评分锚点版（当前）",
         description="增加分档锚点、证据引用规则、公平性约束和“不输出总分”的职责边界。",
         system=_SYSTEM_EVALUATOR_V3,
-        examples=_EVALUATOR_EXAMPLES,
+        examples=_EVALUATOR_EXAMPLES_V3,
         output_fields=(
             "comment",
             "dimension_scores",
@@ -335,7 +482,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="基础复盘版",
         description="只约定复盘字段，适合作为第一轮对照基线。",
         system=_SYSTEM_COACH_V1,
-        examples=_COACH_EXAMPLES,
+        examples=_COACH_EXAMPLES_V1,
         output_fields=(
             "summary",
             "strengths",
@@ -350,7 +497,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="建议可执行与信息边界版",
         description="强调证据引用、可执行建议和信息不足说明。",
         system=_SYSTEM_COACH_V2,
-        examples=_COACH_EXAMPLES,
+        examples=_COACH_EXAMPLES_V2,
         output_fields=(
             "summary",
             "strengths",
@@ -365,7 +512,7 @@ _TEMPLATES: dict[tuple[PromptRole, PromptVersion], PromptTemplate] = {
         title="证据链与优先级建议版（当前）",
         description="要求问题编号对应、2–4 条“做什么—怎么做—如何验证”建议，并明确已证实/待补充。",
         system=_SYSTEM_COACH_V3,
-        examples=_COACH_EXAMPLES,
+        examples=_COACH_EXAMPLES_V3,
         output_fields=(
             "summary",
             "strengths",

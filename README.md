@@ -218,6 +218,7 @@ finished = engine.finish(session_id)   # 提前结束 / 补生成报告
 
 - 主问题数量由 `question_count`（3–8）控制；每个主问题最多追问一次，追问以 `kind="follow_up"` 追加，不计入主问题配额。
 - `feedback_mode="immediate"` 每题后给反馈；`"deferred"` 在结束时统一评分。
+- 开始面试后 Prompt 版本随会话固定；续问、逐题反馈和报告默认沿用该版本，显式传入不一致版本会返回 `CONFIG_ERROR`。
 - 评分维度为岗位匹配、表达逻辑、专业能力、真实性与证据，权重见 `DIMENSION_WEIGHTS`；总分由引擎计算。
 - 每一步成功自动保存到 `data/sessions/`；模型失败不写入半份状态。接口细节、验证与限制见 `docs/member2_交付说明.md`，三轮 Prompt 迭代见 `docs/member2_prompt_iterations.md`。
 

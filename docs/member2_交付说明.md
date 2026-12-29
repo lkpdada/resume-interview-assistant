@@ -1,6 +1,6 @@
 # 成员 2 交付说明 · Prompt 模板与面试对话引擎
 
-日期：2026-12-28　负责人：成员 2（提示词工程师 / 面试对话引擎）
+日期：2026-12-28（2026-12-29 按审查修订）　负责人：成员 2（提示词工程师 / 面试对话引擎）
 
 对应分工表：“Prompt 设计：维护 `src/prompts.py`，编写三类角色模板与示例，完成至少
 3 轮迭代对比；面试引擎：实现 `src/interview.py`，编排开场、提问、追问、反馈的流程与
@@ -179,8 +179,8 @@ finish_interview(record)
 
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
-| 全量离线测试 | `.\.venv\Scripts\python.exe -m pytest -q` | 通过（含成员 1 原有 39 项与成员 2 新增 26 项，共 65 项） |
-| Prompt/面试专项 | `.\.venv\Scripts\python.exe -m pytest tests\test_prompts.py tests\test_interview.py -q` | 通过（26 项） |
+| 全量离线测试 | `.\.venv\Scripts\python.exe -m pytest -q` | 通过（含成员 1 原有 39 项与成员 2 新增 31 项，共 70 项） |
+| Prompt/面试专项 | `.\.venv\Scripts\python.exe -m pytest tests\test_prompts.py tests\test_interview.py -q` | 通过（31 项） |
 | 离线面试走查 | `.\.venv\Scripts\python.exe scripts\interview_smoke.py --offline` | 通过：3 道主问题、3 次即时评分、总分 75.9、自动生成报告 |
 | 真实模型走查 | `.\.venv\Scripts\python.exe scripts\interview_smoke.py --live` | 未执行：本机/仓库无可用 `LLM_API_KEY`，不伪造在线结果 |
 
@@ -217,3 +217,31 @@ notepad .env
    可在成员 5 的测试集上评估是否需要更严格的规则化去重。
 4. 报告总分是逐题加权分的算术平均；如果后续需要按岗位或难度动态调整权重，可在
    `DIMENSION_WEIGHTS` 中统一修改。
+
+## 八、审查修复记录（2026-12-29）
+
+对应 PR #7 审查意见的三项修改：
+
+1. **Prompt 版本贯穿整场面试**
+   - `start_interview` 把实际使用的版本写入 `interview_state.prompt_version`（未传时用
+     `CURRENT_VERSION`）。
+   - `submit_answer` / `finish_interview` 的 `prompt_version` 默认改为 `None`：不传时严格
+     沿用会话固定版本，续问、即时反馈、结束时统一反馈和综合报告都使用该版本。
+   - 调用方显式传入不同版本时返回 `CONFIG_ERROR`，不会静默切换；`InterviewEngine`
+     默认构造后恢复会话同样以会话版本为准，显式版本不一致时拒绝执行。
+   - 新增回归测试覆盖：模块级 API 的即时反馈路径、延迟反馈路径、报告生成、版本不一致
+     拒绝，以及新建 `InterviewEngine` 按 `session_id` 恢复会话。
+2. **v3 示例与规则一致**
+   - `src/prompts.py` 中三个角色的示例均按版本分别维护，不再让所有版本共用同一组示例。
+   - v3 的追问示例只追问“上一回答只说了‘一些代码’，你独立完成了哪些类或函数”这一
+     具体缺口，删除了 v1/v2 旧示例中“借书和还书时库存如何变更”的第二个追问点。
+   - 新增测试检查 v3 示例只包含一个问句、不含库存等未在上一回答出现的信息。
+3. **Prompt 迭代文档口径**
+   - `docs/member2_prompt_iterations.md` 增加“证据边界”说明：当前关于模型表现不足的
+     描述是模板审查、离线单测和假模型走查得出的**设计假设／待验证**，不是真实模型效果。
+   - 新增“真实模型对照待办”一节，列出脱敏样例、固定参数、原始输出、失败样例和对比维度
+     的补测计划；线下结构测试不再被表述为真实模型效果结论。
+
+**复审验证结果**：全量离线测试 70 项通过；Prompt/面试专项 31 项通过；
+`scripts/interview_smoke.py --offline` 通过（3 道主问题、3 次即时评分、总分 75.9）。
+真实模型走查仍未执行（无可用 `LLM_API_KEY`），不伪造在线指标。

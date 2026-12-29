@@ -154,6 +154,43 @@ def _check_prompt_version(version: str) -> EnvelopeDict | None:
     return None
 
 
+def _resolve_prompt_version(
+    record: SessionRecord, requested: str | None
+) -> tuple[str | None, EnvelopeDict | None]:
+    """确定本次调用使用的 Prompt 版本。
+
+    - 会话已写入 prompt_version 时，以会话固定值为准；
+    - 调用方不传版本（None）时沿用会话版本，绝不静默切到 CURRENT_VERSION；
+    - 调用方显式传入不同版本时返回 CONFIG_ERROR，避免对照实验和历史标注失真；
+    - 旧会话缺少该字段时，才回退到调用方版本或 CURRENT_VERSION。
+    """
+
+    if requested is not None:
+        error = _check_prompt_version(str(requested))
+        if error is not None:
+            return None, error
+
+    stored = getattr(record.interview_state, "prompt_version", None)
+    stored_text = str(stored).strip() if stored is not None else ""
+    if stored_text:
+        error = _check_prompt_version(stored_text)
+        if error is not None:
+            return None, error
+        if requested is not None and str(requested) != stored_text:
+            return None, fail(
+                ErrorCode.CONFIG_ERROR,
+                f"Prompt 版本不一致：会话已固定为 {stored_text}，"
+                f"调用方传入 {requested}。请沿用会话版本或不传版本参数。",
+            )
+        return stored_text, None
+
+    resolved = str(requested) if requested is not None else CURRENT_VERSION
+    error = _check_prompt_version(resolved)
+    if error is not None:
+        return None, error
+    return resolved, None
+
+
 def _model_json(
     client: Any,
     messages: Sequence[Mapping[str, str]],
@@ -252,14 +289,18 @@ def start_interview(
     client: Any | None = None,
     sessions_dir: Path | str | None = None,
     save: bool = True,
-    prompt_version: str = CURRENT_VERSION,
+    prompt_version: str | None = None,
 ) -> EnvelopeDict:
     """创建会话，生成开场白和第一个主问题。
 
     成功时 data 包含 session_id、record、opening、question、completed=False。
+    prompt_version 不传时使用 CURRENT_VERSION；开始后版本写入会话并固定下来。
     """
 
-    version_error = _check_prompt_version(prompt_version)
+    resolved_version = (
+        str(prompt_version) if prompt_version is not None else CURRENT_VERSION
+    )
+    version_error = _check_prompt_version(resolved_version)
     if version_error is not None:
         return version_error
 
@@ -285,7 +326,7 @@ def start_interview(
         question_count=state.question_count,
         feedback_mode=state.feedback_mode.value,
         resume_points=state.resume_points,
-        version=prompt_version,
+        version=resolved_version,
     )
     client_obj = client or _default_client()
     output, error = _model_json(client_obj, messages, _InterviewerOut)
@@ -323,7 +364,7 @@ def start_interview(
     state.error = None
     # InterviewState 允许扩展字段，前端可按需渲染开场白与 Prompt 版本。
     state.opening_message = opening
-    state.prompt_version = prompt_version
+    state.prompt_version = resolved_version
     record.display_status = "in_progress"
 
     save_error = _save_or_error(record, sessions_dir=sessions_dir, save=save)
@@ -476,7 +517,7 @@ def _next_question(
 # ---------------------------------------------------------------------------
 
 
-def _empty_report() -> EvaluationReport:
+def _empty_report(prompt_version: str) -> EvaluationReport:
     return EvaluationReport(
         total_score=None,
         dimension_scores={name: None for name in DIMENSIONS},
@@ -486,7 +527,7 @@ def _empty_report() -> EvaluationReport:
         actionable_advice=["先完成至少一道问题，再生成复盘报告。"],
         insufficient_info=["尚无有效回答，未计算总分与维度分。"],
         summary="本场面试没有可评估的回答。",
-        prompt_version=CURRENT_VERSION,
+        prompt_version=prompt_version,
     )
 
 
@@ -500,7 +541,7 @@ def _generate_report(
     answers = list(state.answers)
     questions = list(state.questions)
     if not answers:
-        return _empty_report(), None
+        return _empty_report(prompt_version), None
 
     qa_pairs = [
         {
@@ -621,27 +662,31 @@ def submit_answer(
     client: Any | None = None,
     sessions_dir: Path | str | None = None,
     save: bool = True,
-    prompt_version: str = CURRENT_VERSION,
+    prompt_version: str | None = None,
 ) -> EnvelopeDict:
     """记录当前问题的回答，生成即时反馈与下一问；最后一题自动收尾。
 
     成功时 data 包含 record、feedback（即时模式下为当前题反馈，否则 None）、
     question（下一问，结束为 None）、completed、report（结束时有值）。
+    prompt_version 默认沿用会话固定版本；显式传入不同版本会返回 CONFIG_ERROR。
     任何模型调用失败都不会写入部分状态，调用方可安全重试同一回答。
     """
 
-    version_error = _check_prompt_version(prompt_version)
-    if version_error is not None:
-        return version_error
     try:
         original = _coerce_record(record)
     except (ValidationError, TypeError, ValueError):
         return fail(ErrorCode.INPUT_INVALID, "会话记录不符合契约，无法提交回答。")
+
+    resolved_version, version_error = _resolve_prompt_version(original, prompt_version)
+    if version_error is not None:
+        return version_error
+    assert resolved_version is not None
     if not isinstance(answer, str) or not answer.strip():
         return fail(ErrorCode.INPUT_INVALID, "回答不能为空，请输入你的作答内容。")
 
     working = original.model_copy(deep=True)
     state = working.interview_state
+    state.prompt_version = resolved_version
     if state.status == "completed":
         return fail(ErrorCode.INPUT_INVALID, "本场面试已完成，请查看评估报告。")
     if state.status != "interviewing":
@@ -667,7 +712,7 @@ def submit_answer(
             current_question,
             answer_text,
             client_obj,
-            prompt_version,
+            resolved_version,
         )
         if error is not None:
             return error
@@ -677,7 +722,7 @@ def submit_answer(
         current_feedback = feedback
 
     next_question, error = _next_question(
-        working, current_question, client_obj, prompt_version
+        working, current_question, client_obj, resolved_version
     )
     if error is not None:
         return error
@@ -688,7 +733,7 @@ def submit_answer(
         state.current_index = len(state.questions) - 1
         state.status = "interviewing"
     else:
-        report, error = _finalize(working, client_obj, prompt_version)
+        report, error = _finalize(working, client_obj, resolved_version)
         if error is not None:
             return error
 
@@ -731,17 +776,22 @@ def finish_interview(
     client: Any | None = None,
     sessions_dir: Path | str | None = None,
     save: bool = True,
-    prompt_version: str = CURRENT_VERSION,
+    prompt_version: str | None = None,
 ) -> EnvelopeDict:
-    """结束面试并返回综合报告；可提前结束，未作答部分会写入信息不足说明。"""
+    """结束面试并返回综合报告；可提前结束，未作答部分会写入信息不足说明。
 
-    version_error = _check_prompt_version(prompt_version)
-    if version_error is not None:
-        return version_error
+    prompt_version 默认沿用会话固定版本；显式传入不同版本会返回 CONFIG_ERROR。
+    """
+
     try:
         original = _coerce_record(record)
     except (ValidationError, TypeError, ValueError):
         return fail(ErrorCode.INPUT_INVALID, "会话记录不符合契约，无法生成报告。")
+
+    resolved_version, version_error = _resolve_prompt_version(original, prompt_version)
+    if version_error is not None:
+        return version_error
+    assert resolved_version is not None
 
     if (
         original.interview_state.status == "completed"
@@ -758,8 +808,9 @@ def finish_interview(
         )
 
     working = original.model_copy(deep=True)
+    working.interview_state.prompt_version = resolved_version
     client_obj = client or _default_client()
-    report, error = _finalize(working, client_obj, prompt_version)
+    report, error = _finalize(working, client_obj, resolved_version)
     if error is not None:
         return error
     save_error = _save_or_error(working, sessions_dir=sessions_dir, save=save)
@@ -803,7 +854,7 @@ class InterviewEngine:
         *,
         sessions_dir: Path | str | None = None,
         save: bool = True,
-        prompt_version: str = CURRENT_VERSION,
+        prompt_version: str | None = None,
     ) -> None:
         self.client = client
         self.sessions_dir = sessions_dir

@@ -192,3 +192,30 @@ def test_prompts_do_not_embed_any_secret_values() -> None:
             assert "sk-" not in rendered
             assert "LLM_API_KEY=" not in rendered
             assert prompts.CURRENT_VERSION in PROMPT_VERSIONS
+
+
+def test_v3_followup_example_asks_one_verifiable_gap() -> None:
+    v3_follow_up = get_template("interviewer", "v3").examples[-1].output
+    assert v3_follow_up["should_follow_up"] is True
+    assert "库存" not in v3_follow_up["question"]
+    assert "借书和还书" not in v3_follow_up["question"]
+    assert v3_follow_up["question"].count("？") == 1
+    assert "上一回答" in v3_follow_up["reason"]
+    assert "一些代码" in v3_follow_up["question"]
+
+    # 三个版本的示例分别维护：旧版本示例不能仍带着 v3 禁止的多点追问。
+    questions = [
+        get_template("interviewer", version).examples[-1].output["question"]
+        for version in PROMPT_VERSIONS
+    ]
+    for question in questions:
+        assert question.count("？") == 1
+        assert "库存" not in question
+    assert questions[0] != questions[2]
+
+    # 每个角色的示例都应随版本存在，而不是所有版本共用同一个元组。
+    for role in PROMPT_ROLES:
+        v1_examples = get_template(role, "v1").examples
+        v3_examples = get_template(role, "v3").examples
+        assert v1_examples is not v3_examples
+        assert v1_examples != v3_examples

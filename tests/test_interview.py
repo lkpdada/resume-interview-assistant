@@ -533,5 +533,149 @@ def test_prompt_version_is_recorded_and_selectable(tmp_path) -> None:
     assert fake.calls[0]["messages"][0]["content"] == get_system_prompt("interviewer", "v1")
 
 
+def test_prompt_version_stays_fixed_through_followup_feedback_and_report(tmp_path) -> None:
+    fake = FakeLLM(
+        [
+            _interviewer("问题一：请说明你的项目。", opening="你好。", focus="岗位匹配"),
+            _feedback(),
+            _interviewer("追问：请具体说明你独立完成了哪些类或函数？", follow_up=True, reason="回答空泛"),
+            _report(),
+        ]
+    )
+    started = start_interview(
+        JOB,
+        RESUME,
+        question_count=3,
+        client=fake,
+        sessions_dir=tmp_path,
+        prompt_version="v1",
+    )
+    assert started["state"] == "success"
+    first = submit_answer(
+        started["data"]["record"],
+        "我负责借阅接口，大概写了一些代码。",
+        client=fake,
+        sessions_dir=tmp_path,
+    )
+    assert first["state"] == "success"
+    assert first["data"]["feedback"]["prompt_version"] == "v1"
+    assert first["data"]["question"]["kind"] == "follow_up"
+    assert first["data"]["record"]["interview_state"]["prompt_version"] == "v1"
+
+    for call, role in zip(fake.calls, ["interviewer", "evaluator", "interviewer"]):
+        assert call["messages"][0]["content"] == get_system_prompt(role, "v1")
+
+    finished = finish_interview(
+        first["data"]["record"], client=fake, sessions_dir=tmp_path
+    )
+    assert finished["state"] == "success"
+    assert finished["data"]["report"]["prompt_version"] == "v1"
+    assert finished["data"]["record"]["interview_state"]["prompt_version"] == "v1"
+    assert fake.calls[3]["messages"][0]["content"] == get_system_prompt("coach", "v1")
+
+
+def test_prompt_version_mismatch_is_rejected_without_switching(tmp_path) -> None:
+    fake = FakeLLM([_interviewer("问题一：请说明你的项目。", opening="你好。")])
+    started = _start(fake, tmp_path, prompt_version="v1")
+    record = started["data"]["record"]
+    calls_before = len(fake.calls)
+
+    mismatch = submit_answer(
+        record,
+        "我已经回答了第一题。",
+        client=fake,
+        sessions_dir=tmp_path,
+        prompt_version="v3",
+    )
+    assert mismatch["state"] == "error"
+    assert mismatch["error_code"] == ErrorCode.CONFIG_ERROR.value
+    assert "不一致" in mismatch["message"]
+    assert len(fake.calls) == calls_before
+
+    loaded = load_session(started["data"]["session_id"], sessions_dir=tmp_path)
+    assert loaded["data"]["record"]["interview_state"]["answers"] == []
+
+    finish_mismatch = finish_interview(
+        record, client=fake, save=False, prompt_version="v2"
+    )
+    assert finish_mismatch["state"] == "error"
+    assert finish_mismatch["error_code"] == ErrorCode.CONFIG_ERROR.value
+    assert len(fake.calls) == calls_before
+
+
+def test_new_engine_resume_uses_session_prompt_version(tmp_path) -> None:
+    fake = FakeLLM(
+        [
+            _interviewer("问题一：请说明你的项目。", opening="你好。", focus="岗位匹配"),
+            _feedback(),
+            _interviewer("问题二：你如何验证实现正确？"),
+            _report(),
+        ]
+    )
+    engine = InterviewEngine(fake, sessions_dir=tmp_path, prompt_version="v1")
+    started = engine.start(JOB, RESUME, question_count=3)
+    assert started["state"] == "success"
+    session_id = started["data"]["session_id"]
+    assert started["data"]["record"]["interview_state"]["prompt_version"] == "v1"
+
+    mismatched = InterviewEngine(fake, sessions_dir=tmp_path, prompt_version="v3")
+    rejected = mismatched.submit(session_id, "回答一")
+    assert rejected["state"] == "error"
+    assert rejected["error_code"] == ErrorCode.CONFIG_ERROR.value
+    assert len(fake.calls) == 1
+
+    resumed = InterviewEngine(fake, sessions_dir=tmp_path)
+    submitted = resumed.submit(session_id, "回答一")
+    assert submitted["state"] == "success"
+    assert submitted["data"]["feedback"]["prompt_version"] == "v1"
+    assert submitted["data"]["question"]["question_id"] == "q2"
+    assert fake.calls[1]["messages"][0]["content"] == get_system_prompt("evaluator", "v1")
+    assert fake.calls[2]["messages"][0]["content"] == get_system_prompt("interviewer", "v1")
+
+    finished = resumed.finish(session_id)
+    assert finished["state"] == "success"
+    assert finished["data"]["report"]["prompt_version"] == "v1"
+    assert fake.calls[3]["messages"][0]["content"] == get_system_prompt("coach", "v1")
+
+
+def test_deferred_feedback_and_report_keep_session_prompt_version(tmp_path) -> None:
+    fake = FakeLLM(
+        [
+            _interviewer("问题一：请说明你的项目。", opening="你好。"),
+            _interviewer("问题二：请说明你的具体行动。"),
+            _interviewer("问题三：请说明验证方式。"),
+            _interviewer("（无需下一问）"),
+            _feedback(),
+            _feedback(),
+            _feedback(),
+            _report(),
+        ]
+    )
+    started = start_interview(
+        JOB,
+        RESUME,
+        question_count=3,
+        feedback_mode="deferred",
+        client=fake,
+        sessions_dir=tmp_path,
+        prompt_version="v1",
+    )
+    record = started["data"]["record"]
+    final: dict[str, Any] = {}
+    for answer in ["回答一", "回答二", "回答三"]:
+        final = submit_answer(record, answer, client=fake, sessions_dir=tmp_path)
+        assert final["state"] == "success"
+        record = final["data"]["record"]
+
+    assert final["data"]["completed"] is True
+    feedbacks = record["question_feedbacks"]
+    assert len(feedbacks) == 3
+    assert all(feedback["prompt_version"] == "v1" for feedback in feedbacks)
+    assert record["evaluation_report"]["prompt_version"] == "v1"
+    assert fake.calls[1]["messages"][0]["content"] == get_system_prompt("interviewer", "v1")
+    assert fake.calls[4]["messages"][0]["content"] == get_system_prompt("evaluator", "v1")
+    assert fake.calls[7]["messages"][0]["content"] == get_system_prompt("coach", "v1")
+
+
 def test_follow_up_limit_constant_is_documented() -> None:
     assert MAX_FOLLOW_UPS_PER_MAIN == 1
