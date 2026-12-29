@@ -78,6 +78,92 @@ ERROR_HINTS: dict[str, str] = {
     ErrorCode.INTERNAL_ERROR.value: "发生未预期错误，请记录复现步骤并反馈模块负责人。",
 }
 
+# 输入长度上限（字符）：空白与超长都要给出可读反馈，避免超长文本导致页面或后端异常
+MAX_TEXT_LENGTHS: dict[str, int] = {
+    "岗位 JD": 10000,
+    "简历正文": 20000,
+    "回答": 4000,
+}
+
+
+def length_error(field: str, text: str) -> dict[str, str] | None:
+    """纯函数：超长时返回统一错误字典，否则返回 None。"""
+
+    limit = MAX_TEXT_LENGTHS.get(field)
+    if limit is None or not isinstance(text, str):
+        return None
+    length = len(text.strip())
+    if length > limit:
+        return {
+            "error_code": ErrorCode.INPUT_INVALID.value,
+            "message": f"{field}过长：当前 {length} 字，上限 {limit} 字；请精简后重试。",
+        }
+    return None
+
+
+def build_drill_feedback(question_id: str, answer: str) -> dict[str, Any]:
+    """纯函数：样例演练下的逐题反馈占位——只确认已记录作答，不打分、不生成证据。
+
+    成员 4 不实现评分逻辑，也不拼 Prompt；未接入成员 2 评分模块前，
+    每道已答题都必须有一条 QuestionFeedback 契约对象，score=None 显示为「未评分」。
+    """
+
+    cleaned = answer.strip()
+    length = len(cleaned)
+    weak_answer = bool(re.search(r"不了解|不清楚|不知道|不会|没做过|没有做过|没参与", cleaned))
+    notes = [f"已记录本次作答（{length} 字）。"]
+    if weak_answer:
+        notes.append("检测到「不了解/未做过」类表述；样例演练不据此给出分数或证据引用。")
+    notes.append("当前未接入模型评分，逐题分数与证据引用留空，待评分模块接入后生成。")
+    return {
+        "question_id": question_id,
+        "comment": "【样例演练·未评分】" + " ".join(notes),
+        "score": None,
+        "dimension_scores": {},
+        "rubric_reasons": ["样例演练未接入评分模型，本题未评分。"],
+        "evidence": [],
+        "suggested_answer": "接入真实评分前，可按情境、任务、行动、结果补充真实做过的事；没有数据就写「未验证」，不编造。",
+        "confidence": None,
+    }
+
+
+def build_drill_report(answered_count: int, question_count: int) -> dict[str, Any]:
+    """纯函数：样例演练结束后的报告占位——无总分、无亮点、无证据引用。"""
+
+    reasons = ["样例演练未接入真实模型评分，不生成总分、维度分、亮点或证据引用。"]
+    if answered_count == 0:
+        reasons.append("本轮未作答任何问题，不生成含证据引用的正式评分报告。")
+    else:
+        reasons.append(f"本轮已记录 {answered_count} / {question_count} 题作答，仅展示流程与记录完整性。")
+    return {
+        "total_score": None,
+        "dimension_scores": {},
+        "strengths": [],
+        "gaps": [],
+        "evidence_refs": [],
+        "actionable_advice": [
+            "当前为样例演练模式；请接入成员 2 面试评分模块后再生成含证据引用的正式报告。"
+        ],
+        "insufficient_info": reasons,
+    }
+
+
+def _infer_scenario(record: dict[str, Any]) -> str | None:
+    """从记录自身推断脱敏样例场景，禁止用全局页面状态代替记录归属。"""
+
+    state = record.get("interview_state") or {}
+    explicit = state.get("scenario")
+    if explicit in SAMPLE_DRILLS:
+        return explicit
+    questions = state.get("questions") or []
+    first_text = questions[0].get("text", "") if questions else ""
+    combined = f"{first_text} {record.get('job_profile_snapshot', '')}"
+    if "图书管理" in combined or "借阅" in combined:
+        return "backend_demo"
+    if "看板" in combined or "指标口径" in combined:
+        return "data_demo"
+    return None
+
 # ---------------------------------------------------------------------------
 # 2. 虚构脱敏演示样例（仅用于界面演练，非模型输出、非真实评估结果）
 # ---------------------------------------------------------------------------
@@ -177,7 +263,8 @@ SAMPLE_RESUME_ANALYSIS: dict[str, dict[str, Any]] = {
     },
 }
 
-# 样例演练题库：全部虚构脱敏，仅用于展示 F5/F7/F6 交互；非模型动态生成
+# 样例演练题库：全部虚构脱敏，仅提供题目与追问示例；不含预置分数、反馈或报告，
+# 避免把固定样例评价串到用户当前作答或跨场景历史记录上
 SAMPLE_DRILLS: dict[str, dict[str, Any]] = {
     "backend_demo": {
         "questions": [
@@ -194,35 +281,6 @@ SAMPLE_DRILLS: dict[str, dict[str, Any]] = {
             "q1": "你提到库存状态检查，具体是在哪一步判断、失败时返回什么？",
             "q2": "有没有实际构造过并发请求来验证？观察到什么现象？",
         },
-        "feedbacks": {
-            "q1": {
-                "comment": "【样例反馈】能说明个人职责和具体难点，但结果证据偏少；不要用设想的数据。",
-                "score": 78.0,
-                "dimension_scores": {"岗位匹配": 80.0, "表达逻辑": 76.0},
-                "rubric_reasons": ["明确区分了个人负责的后端接口（虚构样例）", "提到库存状态检查这一具体行动", "缺少可核实的测试结果，仅可给中等分"],
-                "evidence": ["使用了“独立写了借阅和归还接口”“库存状态检查”等表述"],
-                "suggested_answer": "可按情境、任务、行动、结果补充：并发场景如何判断、测试了哪些情况、实际观察到什么；没有数据时说明测试范围，不编造提升比例。",
-                "confidence": "medium",
-            },
-            "q2": {
-                "comment": "【样例反馈】意识到并发风险，但尚未给出可核实的验证步骤。",
-                "score": 72.0,
-                "dimension_scores": {"专业能力": 72.0, "证据意识": 70.0},
-                "rubric_reasons": ["能提出状态检查思路", "未说明并发验证方法与观察结果"],
-                "evidence": ["提到库存状态检查"],
-                "suggested_answer": "说明检查与更新是否在同一步完成，以及用何种方式模拟并发；没有实测时明确标注“未验证”。",
-                "confidence": "medium",
-            },
-        },
-        "report": {
-            "total_score": 76.0,
-            "dimension_scores": {"岗位匹配": 78.0, "专业能力": 74.0, "表达逻辑": 76.0},
-            "strengths": ["能说明个人负责范围与具体行动（虚构样例）", "不虚构未做过的并发测试数据"],
-            "gaps": ["结果证据与测试范围描述偏少", "部分技术细节停留在思路层面"],
-            "evidence_refs": ["q1", "q2"],
-            "actionable_advice": ["为每个课程项目准备一条含情境、任务、行动、结果的简短说明，只写真实做过的事。", "补充一次真实执行过的接口测试记录，注明覆盖分支。"],
-            "insufficient_info": ["样例演练未接入真实模型评分，分数仅用于演示报告版式，不作为能力评价。"],
-        },
     },
     "data_demo": {
         "questions": [
@@ -231,48 +289,13 @@ SAMPLE_DRILLS: dict[str, dict[str, Any]] = {
             {"question_id": "q3", "text": "说说你目前还不熟悉、但愿意继续学习的一项技能。", "kind": "main", "parent_question_id": None},
             {"question_id": "q4", "text": "数据清洗阶段你处理过哪些异常值，依据是什么？", "kind": "main", "parent_question_id": None},
             {"question_id": "q5", "text": "如何向业务同学解释指标口径变化带来的影响？", "kind": "main", "parent_question_id": None},
+            {"question_id": "q6", "text": "课程看板中你用过的图表类型分别适合回答什么问题？", "kind": "main", "parent_question_id": None},
+            {"question_id": "q7", "text": "如果交给你一份字段不全的原始数据，你第一步会做什么？", "kind": "main", "parent_question_id": None},
+            {"question_id": "q8", "text": "请举一个你发现数据结论与直觉不一致、并回头核对口径的例子。", "kind": "main", "parent_question_id": None},
         ],
         "followups": {
             "q1": "为什么选择“已完成订单”而不是全部订单？可能遗漏哪些情况？",
             "q2": "如果样本量很小，你的结论会如何收敛？",
-        },
-        "feedbacks": {
-            "q1": {
-                "comment": "能从定义、范围和核对入手，表达具体。",
-                "score": 86.0,
-                "dimension_scores": {"岗位匹配": 88.0, "表达逻辑": 84.0},
-                "rubric_reasons": ["明确了指标定义和统计范围", "说明了同源数据核对的方法"],
-                "evidence": ["只统计已完成订单", "用同一份课堂练习数据核对总数"],
-                "suggested_answer": "可进一步说明为什么选择该口径，以及它可能遗漏哪些业务情况。",
-                "confidence": "high",
-            },
-            "q2": {
-                "comment": "有证据意识，能先控制混淆因素；可以再补充一个实际验证步骤。",
-                "score": 78.0,
-                "dimension_scores": {"分析严谨性": 82.0, "表达逻辑": 76.0},
-                "rubric_reasons": ["先检查样本量与定义一致性", "提出拆分维度而不急于下因果结论"],
-                "evidence": ["不会直接下结论", "如果数据不足就标注需要补充"],
-                "suggested_answer": "例如先检查数据质量，再按用户类型或时间分段比较，并报告不确定性。",
-                "confidence": "medium",
-            },
-            "q3": {
-                "comment": "诚实说明边界，有具体学习计划；暂未展示实操证据，因此为中等偏上。",
-                "score": 74.0,
-                "dimension_scores": {"自我认知": 80.0, "学习计划": 74.0},
-                "rubric_reasons": ["明确区分已掌握与未掌握内容", "给出练习加复现的学习步骤"],
-                "evidence": ["还没有系统学过复杂窗口函数", "先做练习再用课程数据复现查询"],
-                "suggested_answer": "可约定一个完成时间，并在下一次复盘中展示一道实际练习结果。",
-                "confidence": "medium",
-            },
-        },
-        "report": {
-            "total_score": 82.0,
-            "dimension_scores": {"岗位匹配": 84.0, "专业能力": 80.0, "表达逻辑": 82.0},
-            "strengths": ["回答能引用具体行动，较少空泛自我评价（虚构样例）", "对数据结论保持谨慎，能主动说明证据边界"],
-            "gaps": ["复杂 SQL 实操证据不足，后续需用练习结果补充", "少数回答仍停留在计划层面，可增加可核实的成果"],
-            "evidence_refs": ["q1", "q2", "q3"],
-            "actionable_advice": ["为每个课程项目准备一条包含情境、任务、行动、结果的简短说明，只写真实做过的事。", "练习窗口函数后，把查询思路和结果校验方法整理成一页复盘。"],
-            "insufficient_info": ["样例未覆盖高难度 SQL 编码与现场追问，不对这些维度作推断。"],
         },
     },
 }
@@ -394,14 +417,11 @@ def _init_state() -> None:
         "ui_readonly_sample": False,
         "ui_jd_text": "",
         "ui_resume_text": "",
-        "ui_jd_widget": "",
-        "ui_resume_widget": "",
-        "ui_scenario_widget": "backend_demo",
-        "ui_feedback_mode_widget": "immediate",
-        "ui_question_count_widget": 5,
         "ui_sync_widgets": False,
         "ui_docx_filename": "",
         "ui_resume_analysis": None,
+        "ui_diagnosis_snapshot": None,
+        "ui_input_changed_notice": "",
         "ui_feedback_mode": "immediate",
         "ui_feedback_mode_locked": False,
         "ui_question_count": 5,
@@ -414,7 +434,7 @@ def _init_state() -> None:
         "ui_last_error": None,
         "ui_save_message": "",
         "ui_history_refresh": 0,
-        "ui_pending_followup": {},
+        "ui_pending_followups": [],
         "ui_pending_feedback": None,
     }
     for key, value in defaults.items():
@@ -434,18 +454,48 @@ def _init_state() -> None:
         st.session_state["ui_initialized"] = True
 
 
+def _invalidate_stale_diagnosis() -> None:
+    """输入与诊断快照不一致时立即失效旧诊断，避免展示与当前 JD/简历矛盾的旧摘要。"""
+
+    # 先按控件当前值刷新规范文本：非输入页 Streamlit 会回收 text_area 的 widget key，
+    # 此时保留规范文本，避免误判为「输入被清空」
+    if not st.session_state.get("ui_sync_widgets"):
+        for widget_key, state_key in (
+            ("ui_jd_widget", "ui_jd_text"),
+            ("ui_resume_widget", "ui_resume_text"),
+        ):
+            if widget_key in st.session_state:
+                value = st.session_state[widget_key]
+                if value or st.session_state.get("ui_stage") == "input":
+                    st.session_state[state_key] = value
+
+    analysis = st.session_state.get("ui_resume_analysis")
+    if not analysis:
+        return
+    snapshot = st.session_state.get("ui_diagnosis_snapshot")
+    jd = st.session_state.get("ui_jd_text", "").strip()
+    resume = st.session_state.get("ui_resume_text", "").strip()
+    if not snapshot or snapshot.get("jd") != jd or snapshot.get("resume") != resume:
+        st.session_state["ui_resume_analysis"] = None
+        st.session_state["ui_diagnosis_snapshot"] = None
+        st.session_state["ui_input_changed_notice"] = (
+            "输入已变更，旧诊断结果已失效；请重新载入样例或等待成员 3 模块接入后重新诊断。"
+        )
+
+
 def _reset_drill() -> None:
     """清空当前演练会话（保留历史列表与当前所在阶段）。"""
 
     keys = [
         "ui_scenario", "ui_demo_source", "ui_readonly_sample", "ui_jd_text",
         "ui_resume_text", "ui_docx_filename", "ui_resume_analysis",
+        "ui_diagnosis_snapshot", "ui_input_changed_notice",
         "ui_jd_widget", "ui_resume_widget", "ui_scenario_widget",
         "ui_feedback_mode", "ui_feedback_mode_locked", "ui_question_count",
         "ui_feedback_mode_widget", "ui_question_count_widget",
         "ui_record_id", "ui_created_at", "ui_interview_state",
         "ui_question_feedbacks", "ui_evaluation_report", "ui_display_status",
-        "ui_last_error", "ui_save_message", "ui_pending_followup",
+        "ui_last_error", "ui_save_message", "ui_pending_followups",
         "ui_pending_feedback",
     ]
     for key in keys:
@@ -525,11 +575,13 @@ def _load_record_to_state(record: dict[str, Any], *, readonly: bool = False) -> 
     """把契约 SessionRecord 载入页面状态；同时固化 feedback_mode（F8-06）。"""
 
     state = record["interview_state"]
+    scenario = _infer_scenario(record) or "backend_demo"
     st.session_state.update(
         {
             "ui_readonly_sample": readonly,
             "ui_record_id": record["record_id"],
             "ui_created_at": record["created_at"],
+            "ui_scenario": scenario,
             "ui_jd_text": record["job_profile_snapshot"],
             "ui_resume_text": record["resume_snapshot"],
             "ui_feedback_mode": record["feedback_mode"],
@@ -540,8 +592,10 @@ def _load_record_to_state(record: dict[str, Any], *, readonly: bool = False) -> 
             "ui_evaluation_report": record.get("evaluation_report"),
             "ui_display_status": record.get("display_status", "in_progress"),
             "ui_resume_analysis": None,
+            "ui_diagnosis_snapshot": None,
+            "ui_input_changed_notice": "",
             "ui_pending_feedback": None,
-            "ui_pending_followup": {},
+            "ui_pending_followups": [],
             "ui_last_error": None,
             "ui_save_message": "样例只读回看" if readonly else "",
         }
@@ -583,6 +637,8 @@ def _start_drill() -> None:
     state.update(
         {
             "status": "interviewing",
+            "scenario": scenario,
+            "question_count": count,
             "questions": questions,
             "current_index": 0,
             "answers": [],
@@ -592,13 +648,18 @@ def _start_drill() -> None:
     record = {**base.model_dump(mode="json"), "interview_state": state}
     _load_record_to_state(record, readonly=False)
     st.session_state["ui_resume_analysis"] = SAMPLE_RESUME_ANALYSIS[scenario]
+    st.session_state["ui_diagnosis_snapshot"] = {
+        "jd": sample["job_profile_snapshot"],
+        "resume": sample["resume_snapshot"],
+        "scenario": scenario,
+    }
     st.session_state["ui_feedback_mode_locked"] = True
     st.session_state["ui_stage"] = "interview"
     _persist_current_record()
 
 
 def _submit_drill_answer(answer: str) -> None:
-    """样例演练：记录用户回答并展示对应预置样例反馈（不生成新评分逻辑）。"""
+    """样例演练：每题恰好一条未评分反馈，答案与反馈一一对应，绝不虚构证据。"""
 
     state = st.session_state["ui_interview_state"]
     idx = state["current_index"]
@@ -609,37 +670,52 @@ def _submit_drill_answer(answer: str) -> None:
     question = questions[idx]
     qid = question["question_id"]
     state["answers"].append(answer)
-    drill = SAMPLE_DRILLS[st.session_state["ui_scenario"]]
-    feedback_template = drill["feedbacks"].get(qid)
-    feedback = None
-    if feedback_template is not None:
-        feedback = {"question_id": qid, **feedback_template}
-        state["scores"].append(feedback_template.get("score"))
-        st.session_state["ui_question_feedbacks"].append(feedback)
-    else:
-        # 样例题库未覆盖的扩展题：明确标为未评分，绝不用 0 分冒充
-        state["scores"].append(None)
+    # 反馈严格对应当前回答；样例演练未接入评分模型，score=None
+    feedback = build_drill_feedback(qid, answer)
+    state["scores"].append(feedback["score"])
+    st.session_state["ui_question_feedbacks"].append(feedback)
 
-    # 追问：先记录到待展示区，回答提交后由用户决定是否继续追问
-    if qid in drill["followups"] and qid not in st.session_state["ui_pending_followup"]:
-        st.session_state["ui_pending_followup"][qid] = drill["followups"][qid]
+    # 追问权限只认当前记录自身的 scenario，禁止读取全局页面场景导致跨样例串用
+    scenario = state.get("scenario")
+    drill = SAMPLE_DRILLS.get(scenario) if scenario else None
+    followup_text = (drill["followups"].get(qid) if drill else None)
+    if followup_text:
+        pending = st.session_state["ui_pending_followups"]
+        if not any(item["parent_question_id"] == qid for item in pending):
+            pending.append(
+                {
+                    "question_id": f"{qid}_f1",
+                    "text": followup_text,
+                    "kind": "follow_up",
+                    "parent_question_id": qid,
+                }
+            )
 
     state["current_index"] = idx + 1
     st.session_state["ui_pending_feedback"] = feedback
     _persist_current_record()
 
 
+def _insert_pending_followup() -> None:
+    """把一条待追问插入到当前题目之后，使「继续追问」真正进入 F5 追问路径。"""
+
+    pending = st.session_state["ui_pending_followups"]
+    if not pending:
+        return
+    state = st.session_state["ui_interview_state"]
+    followup = dict(pending.pop(0))
+    insert_at = min(int(state.get("current_index", 0)), len(state["questions"]))
+    state["questions"].insert(insert_at, followup)
+    _persist_current_record()
+
+
 def _finish_drill() -> None:
-    """样例演练结束：填入预置综合报告，模式与逐题反馈保持契约一致。"""
+    """样例演练结束：生成无总分的报告占位，绝不用预置样例报告冒充当前作答评价。"""
 
     state = st.session_state["ui_interview_state"]
-    scenario = st.session_state["ui_scenario"]
-    report = dict(SAMPLE_DRILLS[scenario]["report"])
-    # 若已有真实样例反馈，优先复用仓库样例中的报告口径
-    base_id = "s_demo_in_progress" if scenario == "backend_demo" else "s_demo_completed"
-    sample = _load_sample_snapshot(base_id)
-    if sample and sample.get("evaluation_report"):
-        report = dict(sample["evaluation_report"])
+    answered = len(state.get("answers", []))
+    total = state.get("question_count", len(state.get("questions", [])))
+    report = build_drill_report(answered, total)
     state["status"] = "completed"
     state["report_ref"] = st.session_state["ui_record_id"]
     st.session_state["ui_evaluation_report"] = report
@@ -726,9 +802,13 @@ def _render_sensitive_hints(text: str) -> None:
 def _score_text(value: Any) -> str:
     """未评分显示为“未评分”，绝不以 0 分冒充。"""
 
-    if value is None or value == "":
+    try:
+        score = float(value)
+    except (TypeError, ValueError):
         return "未评分"
-    return f"{float(value):.0f}"
+    if not (0 <= score <= 100):
+        return "未评分"
+    return f"{score:.0f}"
 
 
 def _format_created_at(raw: Any) -> str:
@@ -788,8 +868,11 @@ def _render_sidebar(detected: dict[str, bool]) -> None:
                     if st.button("打开并切换", key=f"open_{item['record_id']}", use_container_width=True):
                         loaded = load_session(item["record_id"], sessions_dir=SESSIONS_DIR)
                         if loaded["state"] == "success":
-                            _load_record_to_state(loaded["data"]["record"], readonly=False)
-                            st.session_state["ui_stage"] = "interview"
+                            record = loaded["data"]["record"]
+                            _load_record_to_state(record, readonly=False)
+                            st.session_state["ui_stage"] = (
+                                "report" if record.get("evaluation_report") else "interview"
+                            )
                             st.rerun()
                         else:
                             _render_error(loaded)
@@ -841,6 +924,12 @@ def _sync_widgets_from_state() -> None:
 def _render_input() -> None:
     if st.session_state["ui_sync_widgets"]:
         _sync_widgets_from_state()
+    else:
+        # 从其他页面切回时 Streamlit 会回收 widget key，用规范文本回填，避免已填内容丢失
+        if "ui_jd_widget" not in st.session_state and st.session_state["ui_jd_text"]:
+            st.session_state["ui_jd_widget"] = st.session_state["ui_jd_text"]
+        if "ui_resume_widget" not in st.session_state and st.session_state["ui_resume_text"]:
+            st.session_state["ui_resume_widget"] = st.session_state["ui_resume_text"]
     _section("① 材料输入", "填写目标岗位 JD 与个人简历；支持虚构脱敏样例一键体验")
     _render_sensitive_hints(st.session_state["ui_jd_text"] + "\n" + st.session_state["ui_resume_text"])
 
@@ -876,8 +965,9 @@ def _render_input() -> None:
         st.caption("不支持 .pdf / .doc / 扫描件 / 加密文件；不承诺还原版式。")
 
     st.divider()
-    # 场景选择的 widget key 与持久化状态 key 分开，避免切页时 Streamlit 回收 widget 状态
-    st.session_state["ui_scenario_widget"] = st.session_state["ui_scenario"]
+    # 场景 widget 仅在缺失或外部同步时回填，禁止在渲染前覆盖用户选择
+    if "ui_scenario_widget" not in st.session_state:
+        st.session_state["ui_scenario_widget"] = st.session_state["ui_scenario"]
     c1, c2, c3 = st.columns([1.2, 1.4, 0.8])
     with c1:
         st.session_state["ui_scenario"] = st.radio(
@@ -895,6 +985,12 @@ def _render_input() -> None:
                 st.session_state["ui_jd_text"] = sample["job_profile_snapshot"]
                 st.session_state["ui_resume_text"] = sample["resume_snapshot"]
                 st.session_state["ui_resume_analysis"] = SAMPLE_RESUME_ANALYSIS[scenario]
+                st.session_state["ui_diagnosis_snapshot"] = {
+                    "jd": sample["job_profile_snapshot"],
+                    "resume": sample["resume_snapshot"],
+                    "scenario": scenario,
+                }
+                st.session_state["ui_input_changed_notice"] = ""
                 st.session_state["ui_readonly_sample"] = False
                 st.session_state["ui_sync_widgets"] = True
                 st.rerun()
@@ -904,21 +1000,31 @@ def _render_input() -> None:
         if st.button("解析并进入诊断优化 →", key="btn_go_diagnosis", type="primary", use_container_width=True):
             jd = st.session_state["ui_jd_text"].strip()
             resume = st.session_state["ui_resume_text"].strip()
+            err = None
             if not jd or not resume:
-                st.session_state["ui_last_error"] = {
+                err = {
                     "error_code": ErrorCode.INPUT_INVALID.value,
                     "message": "岗位 JD 与简历正文均不能为空；请先填写或载入虚构样例。",
                 }
             else:
-                st.session_state["ui_last_error"] = None
-                if st.session_state["ui_resume_analysis"] is None:
-                    # 联调提示：成员 3 的 analyze_resume 合入前，不自行生成诊断内容
-                    st.session_state["ui_last_error"] = {
-                        "error_code": ErrorCode.INPUT_INVALID.value,
-                        "message": "当前为样例演练模式：请先点击「一键载入样例并预览」获取诊断展示数据；成员 3 的 src/resume.py 合入后将自动调用其解析与诊断接口。",
-                    }
-                else:
-                    st.session_state["ui_stage"] = "diagnosis"
+                err = length_error("岗位 JD", jd) or length_error("简历正文", resume)
+            if err is None and st.session_state["ui_resume_analysis"] is None:
+                # 联调提示：成员 3 的 analyze_resume 合入前，不自行生成诊断内容
+                stale_hint = (
+                    "输入已变更，旧诊断结果已失效；请重新载入样例。"
+                    if st.session_state.get("ui_input_changed_notice")
+                    else "请先点击「一键载入样例并预览」获取诊断展示数据。"
+                )
+                err = {
+                    "error_code": ErrorCode.INPUT_INVALID.value,
+                    "message": (
+                        f"当前为样例演练模式：{stale_hint}"
+                        "成员 3 的 src/resume.py 合入后将自动调用其解析与诊断接口。"
+                    ),
+                }
+            st.session_state["ui_last_error"] = err
+            if err is None:
+                st.session_state["ui_stage"] = "diagnosis"
             st.rerun()
     with c3:
         if st.button("清空输入", key="btn_clear_input", use_container_width=True):
@@ -926,9 +1032,9 @@ def _render_input() -> None:
             st.session_state["ui_resume_text"] = ""
             st.session_state["ui_docx_filename"] = ""
             st.session_state["ui_resume_analysis"] = None
+            st.session_state["ui_diagnosis_snapshot"] = None
+            st.session_state["ui_input_changed_notice"] = ""
             st.session_state["ui_last_error"] = None
-            st.session_state["ui_jd_text"] = ""
-            st.session_state["ui_resume_text"] = ""
             st.session_state["ui_sync_widgets"] = True
             st.rerun()
 
@@ -1021,6 +1127,11 @@ def _render_setup() -> None:
     _section("③ 模拟面试设置", "开始前选定反馈时机与题量；开始后本次面试不中途切换模式")
     locked = st.session_state["ui_feedback_mode_locked"]
     current_mode = st.session_state["ui_feedback_mode"]
+    # 仅在 widget key 被回收时回填规范状态，其余情况不覆盖用户当前选择
+    if "ui_feedback_mode_widget" not in st.session_state:
+        st.session_state["ui_feedback_mode_widget"] = current_mode
+    if "ui_question_count_widget" not in st.session_state:
+        st.session_state["ui_question_count_widget"] = st.session_state["ui_question_count"]
     # widget key 与持久化状态 key 分离：切页时持久化状态不被 Streamlit 回收
     st.session_state["ui_feedback_mode"] = st.radio(
         "反馈时机（F7）",
@@ -1071,7 +1182,7 @@ def _render_setup() -> None:
 def _render_feedback_card(feedback: dict[str, Any], *, is_sample: bool = True) -> None:
     """渲染 F7 逐题反馈；score=None 时显示“未评分”。"""
 
-    tag = "【样例反馈】" if is_sample else ""
+    tag = "【样例反馈·虚构脱敏】" if is_sample else ""
     st.markdown(f"**{tag}{feedback.get('comment', '')}**")
     c_score, c_conf = st.columns([1, 2])
     c_score.metric("本题得分", _score_text(feedback.get("score")))
@@ -1103,10 +1214,14 @@ def _render_interview() -> None:
     answers = state.get("answers", [])
     feedbacks = st.session_state.get("ui_question_feedbacks", [])
     idx = min(int(state.get("current_index", 0)), len(questions))
-    total = int(state.get("question_count", len(questions)))
+    total = len(questions)
+    main_total = int(state.get("question_count", total))
+    followup_count = sum(1 for q in questions if q.get("kind") == "follow_up")
     readonly = st.session_state["ui_readonly_sample"]
 
     st.progress(min(idx / max(total, 1), 1.0), text=f"已完成 {idx} / {total} 题 · {MODE_LABELS.get(mode, mode)}")
+    if total != main_total:
+        st.caption(f"主问题 {main_total} 题，已追加追问 {followup_count} 题；进度分母按实际题数 {total} 计。")
     if st.session_state.get("ui_save_message"):
         st.caption(st.session_state["ui_save_message"])
 
@@ -1139,11 +1254,16 @@ def _render_interview() -> None:
         c1, c2, c3 = st.columns([1.3, 1, 1])
         with c1:
             if st.button("提交回答", key="btn_submit_answer", type="primary", use_container_width=True, disabled=readonly):
+                err = None
                 if not answer.strip():
-                    st.session_state["ui_last_error"] = {
+                    err = {
                         "error_code": ErrorCode.INPUT_INVALID.value,
                         "message": "回答不能为空，请填写后再提交。",
                     }
+                else:
+                    err = length_error("回答", answer)
+                if err is not None:
+                    st.session_state["ui_last_error"] = err
                     st.rerun()
                 else:
                     st.session_state["ui_last_error"] = None
@@ -1151,17 +1271,19 @@ def _render_interview() -> None:
                         _submit_drill_answer(answer.strip())
                     st.rerun()
         with c2:
-            followup_text = st.session_state["ui_pending_followup"].get(qid)
-            if st.button("继续追问", key="btn_followup", use_container_width=True, disabled=readonly or not followup_text):
-                st.session_state["ui_pending_followup"].pop(qid, None)
-                _persist_current_record()
+            pending = st.session_state["ui_pending_followups"]
+            if st.button("继续追问", key="btn_followup", use_container_width=True, disabled=readonly or not pending):
+                _insert_pending_followup()
                 st.rerun()
         with c3:
             if st.button("结束本场面试", key="btn_end_now", use_container_width=True, disabled=readonly):
                 _finish_drill()
                 st.rerun()
-        if followup_text:
-            st.caption(f"可追问示例（样例）：{followup_text}")
+        if pending:
+            next_followup = pending[0]
+            st.caption(
+                f"待追问（关联主问题 `{next_followup['parent_question_id']}`）：{next_followup['text']}"
+            )
 
     # 逐题反馈展示：即时模式显示；统一模式在结束前绝不提前展示分数/点评
     st.divider()
@@ -1172,12 +1294,13 @@ def _render_interview() -> None:
         )
     else:
         st.subheader("逐题反馈（F7）")
+        st.caption(f"反馈数量与作答一致：{len(feedbacks)} 条反馈 / {len(answers)} 道已答题；未评分显示「未评分」。")
         if not feedbacks:
             _render_empty("暂无逐题反馈。")
         else:
             for fb in feedbacks:
                 with st.expander(f"`{fb.get('question_id')}` · 得分 {_score_text(fb.get('score'))}", expanded=False):
-                    _render_feedback_card(fb, is_sample=readonly or st.session_state["ui_scenario"] in SAMPLE_DRILLS)
+                    _render_feedback_card(fb, is_sample=readonly)
 
 
 # ---------------------------------------------------------------------------
@@ -1192,9 +1315,13 @@ def _render_report() -> None:
         _render_empty("尚未生成综合报告。请先完成或结束一场面试。")
         return
     if st.session_state["ui_readonly_sample"]:
-        st.info("样例只读回看：以下内容来自仓库 data/samples 虚构脱敏样例，不代表真实评估结果。")
+        st.info("样例只读回看：以下内容来自仓库 data/samples 虚构脱敏样例，仅展示契约版式，不代表真实模型评分。")
     else:
-        st.info("样例演练报告：以下分数与建议为预置演示内容，未接入真实模型评分。")
+        st.info("样例演练报告：未接入真实模型评分，不含分数、亮点或证据引用，仅展示流程与记录完整性。")
+
+    answered = len((st.session_state.get("ui_interview_state") or {}).get("answers", []))
+    if answered == 0 and not st.session_state["ui_readonly_sample"]:
+        st.warning("本轮未作答任何问题，不生成含证据引用的正式评分报告。")
 
     total = report.get("total_score")
     if total is None:
@@ -1239,7 +1366,7 @@ def _render_report() -> None:
         with st.expander("展开全部逐题反馈（F7）", expanded=False):
             for fb in feedbacks:
                 st.markdown(f"**`{fb.get('question_id')}`**")
-                _render_feedback_card(fb, is_sample=True)
+                _render_feedback_card(fb, is_sample=st.session_state["ui_readonly_sample"])
 
     st.divider()
     c1, c2 = st.columns(2)
@@ -1313,7 +1440,10 @@ def _render_history() -> None:
             st.session_state["ui_history_refresh"] += 1
             st.rerun()
 
-    st.caption("说明：历史切换会固化该记录的反馈模式，不会中途切换模式或覆盖其他会话。")
+    st.caption(
+        "说明：历史切换会固化该记录的反馈模式并恢复其样例场景；"
+        "逐题反馈随记录独立保存，不串用其他样例，也不覆盖其他会话。"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1323,6 +1453,7 @@ def _render_history() -> None:
 
 def main() -> None:
     _init_state()
+    _invalidate_stale_diagnosis()
     detected = BackendAdapter.detect()
     backend_ready = detected["resume"] and detected["interview"]
     mode_text = "联调预览" if backend_ready else "样例演练 · 未接入模型"
@@ -1333,6 +1464,8 @@ def main() -> None:
 
     if st.session_state["ui_last_error"]:
         _render_error(st.session_state["ui_last_error"])
+    if st.session_state.get("ui_input_changed_notice"):
+        st.warning(st.session_state["ui_input_changed_notice"])
 
     stage = st.session_state["ui_stage"]
     if stage != "history":
