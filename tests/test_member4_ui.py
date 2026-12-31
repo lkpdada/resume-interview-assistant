@@ -88,13 +88,16 @@ def test_oversized_input_shows_error_state() -> None:
 
 
 def _load_scenario(at: AppTest, scenario: str) -> AppTest:
-    """通过界面单选控件切换样例，并点击一键载入。"""
+    """通过界面单选控件选择样例，再点击一键载入使场景生效。"""
 
     radio = next(r for r in at.radio if r.label == "载入虚构脱敏样例")
     radio.set_value(scenario)
     at.run()
+    assert at.session_state["ui_scenario_widget"] == scenario
+    assert at.session_state["ui_scenario"] == "backend_demo", "仅切换单选不得提前改写当前场景"
+    at = _click(at, "一键载入样例并预览")
     assert at.session_state["ui_scenario"] == scenario
-    return _click(at, "一键载入样例并预览")
+    return at
 
 
 def _enter_interview(
@@ -325,3 +328,91 @@ def test_sample_drills_cover_3_to_8_questions_and_no_preset_scores() -> None:
         ResumeAnalysis.model_validate(analysis)
     for record_id in ("s_demo_in_progress", "s_demo_completed"):
         SessionRecord.model_validate(ui._load_sample_snapshot(record_id))
+
+
+def test_progress_denominator_consistent_after_followup() -> None:
+    """新增阻断 1：追问后报告与历史进度分母按实际总题数统一，不出现 4/3。"""
+
+    at = _enter_interview(_app(), "immediate", scenario="backend_demo", count=3)
+    assert [q["question_id"] for q in at.session_state["ui_interview_state"]["questions"]] == [
+        "q1", "q2", "q3"
+    ]
+    at = _answer_current(at, "我负责借阅接口与库存状态检查（虚构样例作答）。")
+    at = _click(at, "继续追问")
+    at = _answer_current(at, "在事务内先查库存再更新（虚构样例作答）。")
+    at = _answer_current(at, "第二题的虚构样例作答。")
+    at = _answer_current(at, "第三题的虚构样例作答。")
+
+    state = at.session_state["ui_interview_state"]
+    counts = ui.progress_counts(state)
+    assert counts == {"main": 3, "followups": 1, "total": 4, "answered": 4}
+    assert "答 4/4" in _text(at)
+    assert "主问题 3 题，已追加追问 1 题，实际总题数 4 题" in _text(at)
+
+    at = _click(at, "生成综合报告 →")
+    report = at.session_state["ui_evaluation_report"]
+    joined = "；".join(report["insufficient_info"])
+    assert "4 / 4" in joined and "主问题 3 题，追问 1 题" in joined
+    assert "4 / 3" not in joined
+
+    at = _click(at, "⑥ 历史记录")
+    frame = at.dataframe[0].value
+    rows = frame.to_dict("records") if hasattr(frame, "to_dict") else frame
+    progress_cell = str(rows[0]["进度"])
+    assert progress_cell.startswith("4/4") and "主 3+追问 1" in progress_cell
+    assert "4/3" not in progress_cell
+
+
+def test_pending_followups_survive_restart_and_history_switch() -> None:
+    """新增阻断 2：待追问随会话落盘，重启并从历史打开后仍可继续追问。"""
+
+    at = _enter_interview(_app(), "immediate", scenario="backend_demo", count=3)
+    record_id = at.session_state["ui_record_id"]
+    at = _answer_current(at, "我负责借阅接口与库存状态检查（虚构样例作答）。")
+    assert len(at.session_state["ui_pending_followups"]) == 1
+    assert at.session_state["ui_interview_state"]["pending_followups"]
+
+    restarted = _app()
+    restarted = _click(restarted, "⑥ 历史记录")
+    restarted.session_state["history_selectbox"] = record_id
+    restarted.run()
+    restarted = _click(restarted, "打开所选记录")
+    assert restarted.session_state["ui_stage"] == "interview"
+    assert len(restarted.session_state["ui_pending_followups"]) == 1
+    assert "待追问" in _text(restarted)
+    btn = next(b for b in restarted.button if b.label == "继续追问")
+    assert btn.disabled is False
+
+    restarted = _click(restarted, "继续追问")
+    state = restarted.session_state["ui_interview_state"]
+    assert state["questions"][state["current_index"]]["question_id"] == "q1_f1"
+    assert state["pending_followups"] == []
+    restarted = _answer_current(restarted, "在事务内先查库存再更新（虚构样例作答）。")
+    assert len(restarted.session_state["ui_question_feedbacks"]) == 2
+
+
+def test_radio_only_without_load_does_not_switch_scenario() -> None:
+    """新增阻断 3：仅切换单选、未点击载入时不得切换题库与简历，并阻止进入下一步。"""
+
+    at = _load_scenario(_app(), "backend_demo")
+    at = _click(at, "解析并进入诊断优化 →")
+    assert "林同学" in _text(at)
+    at = _click(at, "① 材料输入")
+
+    radio = next(r for r in at.radio if r.label == "载入虚构脱敏样例")
+    radio.set_value("data_demo")
+    at.run()
+    assert at.session_state["ui_scenario_widget"] == "data_demo"
+    assert at.session_state["ui_scenario"] == "backend_demo"
+    assert "林同学" in at.session_state["ui_resume_analysis"]["resume_summary"]
+
+    at = _click(at, "解析并进入诊断优化 →")
+    assert at.session_state["ui_stage"] == "input"
+    assert "已切换样例单选项但未点击" in at.session_state["ui_last_error"]["message"]
+
+    at = _click(at, "一键载入样例并预览")
+    assert at.session_state["ui_scenario"] == "data_demo"
+    assert "周同学" in at.session_state["ui_resume_analysis"]["resume_summary"]
+    at = _click(at, "解析并进入诊断优化 →")
+    assert at.session_state["ui_stage"] == "diagnosis"
+    assert "周同学" in _text(at)
