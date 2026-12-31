@@ -127,14 +127,57 @@ def build_drill_feedback(question_id: str, answer: str) -> dict[str, Any]:
     }
 
 
-def build_drill_report(answered_count: int, question_count: int) -> dict[str, Any]:
-    """纯函数：样例演练结束后的报告占位——无总分、无亮点、无证据引用。"""
+def progress_counts(state: dict[str, Any]) -> dict[str, int]:
+    """纯函数：统一面试进度、综合报告与历史列表的题数口径。
+
+    question_count 保持契约语义 = 主问题数；实际总题数取 questions 长度（含已插入追问）。
+    """
+
+    questions = state.get("questions", [])
+    main = int(state.get("question_count", len(questions)))
+    followups = sum(1 for q in questions if q.get("kind") == "follow_up")
+    total = len(questions)
+    answered = len(state.get("answers", []))
+    return {
+        "main": main,
+        "followups": followups,
+        "total": total,
+        "answered": answered,
+    }
+
+
+def _session_progress(item: dict[str, Any]) -> str:
+    """历史摘要统一进度口径：加载完整记录后按实际总题数显示。"""
+
+    detail = load_session(item["record_id"], sessions_dir=SESSIONS_DIR)
+    if detail["state"] == "success":
+        counts = progress_counts(detail["data"]["record"]["interview_state"])
+        return f"{counts['answered']}/{counts['total']}"
+    return f"{item['answered_count']}/{item['question_count']}"
+
+
+def build_drill_report(
+    answered_count: int,
+    question_count: int,
+    *,
+    main_count: int | None = None,
+    followup_count: int | None = None,
+) -> dict[str, Any]:
+    """纯函数：样例演练结束后的报告占位——无总分、无亮点、无证据引用。
+
+    question_count 为实际总题数（主问题 + 已插入追问），保证已答数不会大于总题数。
+    """
 
     reasons = ["样例演练未接入真实模型评分，不生成总分、维度分、亮点或证据引用。"]
     if answered_count == 0:
         reasons.append("本轮未作答任何问题，不生成含证据引用的正式评分报告。")
     else:
-        reasons.append(f"本轮已记录 {answered_count} / {question_count} 题作答，仅展示流程与记录完整性。")
+        detail = ""
+        if main_count is not None and followup_count is not None:
+            detail = f"（主问题 {main_count} 题，追问 {followup_count} 题）"
+        reasons.append(
+            f"本轮已记录 {answered_count} / {question_count} 题作答{detail}，仅展示流程与记录完整性。"
+        )
     return {
         "total_score": None,
         "dimension_scores": {},
@@ -163,6 +206,46 @@ def _infer_scenario(record: dict[str, Any]) -> str | None:
     if "看板" in combined or "指标口径" in combined:
         return "data_demo"
     return None
+
+
+def rebuild_pending_followups(state: dict[str, Any]) -> list[dict[str, Any]]:
+    """纯函数：从会话状态恢复/重建待追问队列，保证重启或切换历史后仍可追问。
+
+    优先使用随会话落盘的 pending_followups；旧记录缺少该字段时，按已作答主问题与
+    已插入追问的 parent_question_id 重建，避免无依据地生成未获得回答权限的追问。
+    """
+
+    persisted = state.get("pending_followups")
+    if isinstance(persisted, list):
+        return [dict(item) for item in persisted if isinstance(item, dict)]
+
+    scenario = state.get("scenario")
+    drill = SAMPLE_DRILLS.get(scenario) if scenario else None
+    if not drill:
+        return []
+
+    questions = state.get("questions", [])
+    answered_count = len(state.get("answers", []))
+    answered_qids = {
+        q.get("question_id")
+        for q in questions[:answered_count]
+        if q.get("kind") == "main"
+    }
+    inserted_parents = {
+        q.get("parent_question_id") for q in questions if q.get("kind") == "follow_up"
+    }
+    pending: list[dict[str, Any]] = []
+    for qid, text in drill["followups"].items():
+        if qid in answered_qids and qid not in inserted_parents:
+            pending.append(
+                {
+                    "question_id": f"{qid}_f1",
+                    "text": text,
+                    "kind": "follow_up",
+                    "parent_question_id": qid,
+                }
+            )
+    return pending
 
 # ---------------------------------------------------------------------------
 # 2. 虚构脱敏演示样例（仅用于界面演练，非模型输出、非真实评估结果）
@@ -576,6 +659,8 @@ def _load_record_to_state(record: dict[str, Any], *, readonly: bool = False) -> 
 
     state = record["interview_state"]
     scenario = _infer_scenario(record) or "backend_demo"
+    pending = rebuild_pending_followups(state)
+    state["pending_followups"] = pending
     st.session_state.update(
         {
             "ui_readonly_sample": readonly,
@@ -595,7 +680,7 @@ def _load_record_to_state(record: dict[str, Any], *, readonly: bool = False) -> 
             "ui_diagnosis_snapshot": None,
             "ui_input_changed_notice": "",
             "ui_pending_feedback": None,
-            "ui_pending_followups": [],
+            "ui_pending_followups": pending,
             "ui_last_error": None,
             "ui_save_message": "样例只读回看" if readonly else "",
         }
@@ -643,6 +728,7 @@ def _start_drill() -> None:
             "current_index": 0,
             "answers": [],
             "scores": [],
+            "pending_followups": [],
         }
     )
     record = {**base.model_dump(mode="json"), "interview_state": state}
@@ -690,6 +776,8 @@ def _submit_drill_answer(answer: str) -> None:
                     "parent_question_id": qid,
                 }
             )
+    # 待追问随会话一起落盘，重启或从历史切换后可恢复
+    state["pending_followups"] = list(st.session_state["ui_pending_followups"])
 
     state["current_index"] = idx + 1
     st.session_state["ui_pending_feedback"] = feedback
@@ -697,25 +785,31 @@ def _submit_drill_answer(answer: str) -> None:
 
 
 def _insert_pending_followup() -> None:
-    """把一条待追问插入到当前题目之后，使「继续追问」真正进入 F5 追问路径。"""
+    """把一条待追问插入到当前题目之后，并使「继续追问」真正进入 F5 追问路径。"""
 
-    pending = st.session_state["ui_pending_followups"]
+    state = st.session_state["ui_interview_state"]
+    pending = st.session_state["ui_pending_followups"] or rebuild_pending_followups(state)
     if not pending:
         return
-    state = st.session_state["ui_interview_state"]
     followup = dict(pending.pop(0))
     insert_at = min(int(state.get("current_index", 0)), len(state["questions"]))
     state["questions"].insert(insert_at, followup)
+    st.session_state["ui_pending_followups"] = pending
+    state["pending_followups"] = list(pending)
     _persist_current_record()
 
 
 def _finish_drill() -> None:
-    """样例演练结束：生成无总分的报告占位，绝不用预置样例报告冒充当前作答评价。"""
+    """样例演练结束：按实际题数口径生成无总分报告，绝不用预置样例报告冒充作答评价。"""
 
     state = st.session_state["ui_interview_state"]
-    answered = len(state.get("answers", []))
-    total = state.get("question_count", len(state.get("questions", [])))
-    report = build_drill_report(answered, total)
+    counts = progress_counts(state)
+    report = build_drill_report(
+        counts["answered"],
+        counts["total"],
+        main_count=counts["main"],
+        followup_count=counts["followups"],
+    )
     state["status"] = "completed"
     state["report_ref"] = st.session_state["ui_record_id"]
     st.session_state["ui_evaluation_report"] = report
@@ -859,7 +953,7 @@ def _render_sidebar(detected: dict[str, bool]) -> None:
                 status = STATUS_LABELS.get(item["display_status"], item["display_status"])
                 label = (
                     f"{_format_created_at(item['created_at'])} · {mode} · {status} · "
-                    f"答 {item['answered_count']}/{item['question_count']} · "
+                    f"答 {_session_progress(item)} · "
                     f"总分 {_score_text(item['total_score'])}"
                 )
                 with st.expander(label, expanded=False):
@@ -968,9 +1062,10 @@ def _render_input() -> None:
     # 场景 widget 仅在缺失或外部同步时回填，禁止在渲染前覆盖用户选择
     if "ui_scenario_widget" not in st.session_state:
         st.session_state["ui_scenario_widget"] = st.session_state["ui_scenario"]
+    st.caption("样例单选项只表示待载入的临时选择；点击「一键载入样例并预览」后才会切换当前场景、JD/简历与诊断。")
     c1, c2, c3 = st.columns([1.2, 1.4, 0.8])
     with c1:
-        st.session_state["ui_scenario"] = st.radio(
+        st.radio(
             "载入虚构脱敏样例",
             options=["backend_demo", "data_demo"],
             format_func=lambda x: "Python 后端实习生样例" if x == "backend_demo" else "数据分析实习生样例",
@@ -978,7 +1073,8 @@ def _render_input() -> None:
             key="ui_scenario_widget",
         )
         if st.button("一键载入样例并预览", key="btn_load_sample", use_container_width=True):
-            scenario = st.session_state["ui_scenario"]
+            scenario = st.session_state["ui_scenario_widget"]
+            st.session_state["ui_scenario"] = scenario
             base_id = "s_demo_in_progress" if scenario == "backend_demo" else "s_demo_completed"
             sample = _load_sample_snapshot(base_id)
             if sample:
@@ -1008,6 +1104,13 @@ def _render_input() -> None:
                 }
             else:
                 err = length_error("岗位 JD", jd) or length_error("简历正文", resume)
+            if err is None:
+                pending_scenario = st.session_state.get("ui_scenario_widget")
+                if pending_scenario and pending_scenario != st.session_state["ui_scenario"]:
+                    err = {
+                        "error_code": ErrorCode.INPUT_INVALID.value,
+                        "message": "已切换样例单选项但未点击「一键载入样例并预览」，请先载入样例再继续，避免题库与简历错配。",
+                    }
             if err is None and st.session_state["ui_resume_analysis"] is None:
                 # 联调提示：成员 3 的 analyze_resume 合入前，不自行生成诊断内容
                 stale_hint = (
@@ -1213,15 +1316,18 @@ def _render_interview() -> None:
     questions = state.get("questions", [])
     answers = state.get("answers", [])
     feedbacks = st.session_state.get("ui_question_feedbacks", [])
+    counts = progress_counts(state)
     idx = min(int(state.get("current_index", 0)), len(questions))
-    total = len(questions)
-    main_total = int(state.get("question_count", total))
-    followup_count = sum(1 for q in questions if q.get("kind") == "follow_up")
+    total = counts["total"]
+    main_total = counts["main"]
+    followup_count = counts["followups"]
     readonly = st.session_state["ui_readonly_sample"]
 
     st.progress(min(idx / max(total, 1), 1.0), text=f"已完成 {idx} / {total} 题 · {MODE_LABELS.get(mode, mode)}")
-    if total != main_total:
-        st.caption(f"主问题 {main_total} 题，已追加追问 {followup_count} 题；进度分母按实际题数 {total} 计。")
+    st.caption(
+        f"口径：主问题 {main_total} 题，已追加追问 {followup_count} 题，实际总题数 {total} 题；"
+        f"已答 {counts['answered']} 题，进度分母按实际总题数 {total} 计。"
+    )
     if st.session_state.get("ui_save_message"):
         st.caption(st.session_state["ui_save_message"])
 
@@ -1271,7 +1377,10 @@ def _render_interview() -> None:
                         _submit_drill_answer(answer.strip())
                     st.rerun()
         with c2:
-            pending = st.session_state["ui_pending_followups"]
+            pending = st.session_state["ui_pending_followups"] or rebuild_pending_followups(state)
+            if st.session_state["ui_pending_followups"] != pending:
+                st.session_state["ui_pending_followups"] = pending
+                state["pending_followups"] = list(pending)
             if st.button("继续追问", key="btn_followup", use_container_width=True, disabled=readonly or not pending):
                 _insert_pending_followup()
                 st.rerun()
@@ -1405,6 +1514,13 @@ def _render_history() -> None:
 
     rows = []
     for item in sessions:
+        # 历史列表与面试进度、综合报告共用实际总题数口径（含已插入追问）
+        detail = load_session(item["record_id"], sessions_dir=SESSIONS_DIR)
+        progress = _session_progress(item)
+        if detail["state"] == "success":
+            counts = progress_counts(detail["data"]["record"]["interview_state"])
+            if counts["followups"]:
+                progress += f"（主 {counts['main']}+追问 {counts['followups']}）"
         rows.append(
             {
                 "时间": _format_created_at(item["created_at"]),
@@ -1412,7 +1528,7 @@ def _render_history() -> None:
                 "岗位摘要": item["job_profile_snapshot"].replace("\n", " ")[:42],
                 "反馈模式": MODE_LABELS.get(item["feedback_mode"], item["feedback_mode"]),
                 "状态": STATUS_LABELS.get(item["display_status"], item["display_status"]),
-                "进度": f"{item['answered_count']}/{item['question_count']}",
+                "进度": progress,
                 "总分": _score_text(item["total_score"]),
             }
         )
