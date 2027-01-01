@@ -60,6 +60,16 @@ def test_validate_text_too_long():
     assert validate_text("a" * (MAX_TEXT_LEN + 1), "简历")[0] is False
 
 
+def test_validate_text_exact_limit():
+    assert validate_text("a" * MAX_TEXT_LEN, "简历")[0] is True
+    assert validate_text("a" * (MAX_TEXT_LEN + 1), "简历")[0] is False
+
+
+def test_validate_text_non_string():
+    assert validate_text(123, "简历")[0] is False
+    assert validate_text(None, "简历")[0] is False
+
+
 # ---------- F2 ----------
 def test_parse_docx_paragraph_and_table():
     data = _make_docx(["第一段", "第二段"], [["项目", "职责"], ["图书", "接口"]])
@@ -96,6 +106,47 @@ def test_parse_docx_merged_cell_not_duplicated():
     env = parse_docx_bytes(buf.getvalue())
     text = env["data"]["text"]
     assert text.count("跨三列标题") == 1
+
+
+def test_parse_docx_vertical_merge_not_duplicated():
+    doc = Document()
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).merge(table.cell(1, 0)).text = "纵向合并"
+    table.cell(0, 1).text = "第一行"
+    table.cell(1, 1).text = "第二行"
+    buf = io.BytesIO()
+    doc.save(buf)
+    env = parse_docx_bytes(buf.getvalue())
+    text = env["data"]["text"]
+    assert text.count("纵向合并") == 1
+
+
+def test_parse_docx_2x2_region_merge_not_duplicated():
+    doc = Document()
+    table = doc.add_table(rows=2, cols=2)
+    table.cell(0, 0).merge(table.cell(1, 1)).text = "二乘二合并"
+    buf = io.BytesIO()
+    doc.save(buf)
+    env = parse_docx_bytes(buf.getvalue())
+    text = env["data"]["text"]
+    assert text.count("二乘二合并") == 1
+
+
+def test_parse_docx_mixed_merge_not_duplicated():
+    doc = Document()
+    table = doc.add_table(rows=3, cols=3)
+    table.cell(0, 0).merge(table.cell(0, 2)).text = "横向标题"
+    table.cell(1, 0).merge(table.cell(2, 0)).text = "纵向栏目"
+    table.cell(1, 1).text = "A"
+    table.cell(1, 2).text = "B"
+    table.cell(2, 1).text = "C"
+    table.cell(2, 2).text = "D"
+    buf = io.BytesIO()
+    doc.save(buf)
+    env = parse_docx_bytes(buf.getvalue())
+    text = env["data"]["text"]
+    assert text.count("横向标题") == 1
+    assert text.count("纵向栏目") == 1
 
 
 def test_parse_docx_empty_fails():

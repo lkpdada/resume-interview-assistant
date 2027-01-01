@@ -6,10 +6,10 @@
 
 说明：
   - F1：validate_text 统一用 strip 后的长度判断，MAX_TEXT_LEN=20000。
-  - F2：按 Word 正文 XML 真实顺序遍历段落与表格；合并单元格按 _tc 去重；
-        解析阶段即拦截超长文本，与 analyze_resume 口径一致。
+  - F2：按 Word 正文 XML 真实顺序遍历段落与表格；合并单元格在整表范围内按 _tc 去重，
+        纵向续接单元格按 w:vMerge 跳过；解析阶段即拦截超长文本。
   - F3/F4：调用 LLMClient.chat_json + ResumeAnalysis schema。
-  - Prompt 目前内置，待与成员 2 对齐后迁移到 src/prompts.py 统一管理。
+  - Prompt 目前内置，待 Issue #9 统一注册入口合入后迁移到 src/prompts.py。
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from __future__ import annotations
 import io
 import os
 from typing import Any
+
+from docx.oxml.ns import qn
 
 from src.contracts import (
     EnvelopeDict,
@@ -97,14 +99,21 @@ def parse_docx_bytes(content: bytes) -> EnvelopeDict:
             if text:
                 parts.append(text)
         elif isinstance(block, Table):
+            seen: set = set()
             for row in block.rows:
-                seen_tc: set[int] = set()
                 cells: list[str] = []
                 for cell in row.cells:
-                    tc_id = id(cell._tc)
-                    if tc_id in seen_tc:
+                    tc = cell._tc
+                    if tc in seen:
                         continue
-                    seen_tc.add(tc_id)
+                    tcPr = tc.find(qn("w:tcPr"))
+                    if tcPr is not None:
+                        vMerge = tcPr.find(qn("w:vMerge"))
+                        if vMerge is not None:
+                            val = vMerge.get(qn("w:val"))
+                            if val is None or val == "continue":
+                                continue
+                    seen.add(tc)
                     text = (cell.text or "").strip()
                     if text:
                         cells.append(text)
