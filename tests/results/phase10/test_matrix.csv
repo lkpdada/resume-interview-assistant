@@ -1,0 +1,13 @@
+﻿area,test_file_or_runner,current_scope,offline_tests_passed,real_execution_status,covered,boundary_or_gap
+F1-F4 简历解析/诊断,tests/test_resume.py（仅PR#8@02405a1）,候选分支存在，main不存在,17,未纳入正式真实评估,DOCX顺序/边界/大小/模型假响应结构等17项,候选分支仍有纵向/区域合并重复；Prompt未统一；真实模型语义与个人经历未在本阶段验收
+F5-F7 面试与Prompt,tests/test_interview.py + tests/test_prompts.py,main本地工作分支,31,真实问答已跑Q017/Q019；语义质量待人工,状态机/追问/双反馈/评分/报告、模板版本与约束,模块级单次真实小样本，不等于统计质量验收
+F5-F8 状态机扩展回归,tests/test_engine_regression.py,main本地工作分支,7,引擎/存储层已测；真实前端E2E未执行,运行时追问上限、提前结束、None、重试、重启、隔离、损坏恢复,样例UI不等于真实接线；保存失败联合路径待测
+安全（面试入口）,tests/test_safety.py + src/safety.py,main本地工作分支,77,真实正常样例未见误拒；未跑真实恶意样本,凭据/注入阻断、PII脱敏、输出拦截、包络/误拒、主流程接入,简历分析路径DEF-INT-001绕过；仍需成员评审与F3/F4接入
+F8 本地存储,tests/test_history_store.py,main本地工作分支,9,真实运行内置引擎自动保存；页面级F8未执行,原子写、重启读回、损坏隔离、错误路径,UI AUTO_SAVE_BY_UI与引擎自动保存的重复写责任未定
+共同契约,tests/test_contracts.py,main本地工作分支,4,真实输出均校验字段/schema,统一四字段信封、Pydantic字段,不验证语义真实性与建议质量
+LLM客户端,tests/test_llm_client.py,main本地工作分支,26,真实调用多次，1次无效JSON已保留,配置/超时/重试/脱敏/非法响应结构,无效JSON原始内容/finish_reason被通用错误遮蔽，根因不能断言
+Prompt注册/版本,tests/test_prompts.py,main本地工作分支,11,v1/v2/v3真实运行均记录prompt_version,三角色x三版本、模板校验,仅面试三角色；resume_diagnosis未注册
+样例UI,tests/test_member4_ui.py,main本地工作分支,20,真实前端未执行（阻塞）,AppTest样例演练与本地历史,BackendAdapter.CALL_BINDINGS空，未调用真实引擎
+测试题库自检,tests/test_question_bank.py + tests/questions.json,main本地工作分支,18,真实只选Q017/Q019/Q025，其余语义题not_run,57题结构、预期、覆盖、安全/脱敏自检,离线确定性模拟不证明在线语义正确
+评估脚本,tests/test_evaluate.py + tests/evaluate.py,main本地工作分支,18,四run真实调用，一次失败一次重跑成功,offline/live驱动、统计、归档、max_tokens、真实结构检查,人工可用性尚pending；真实自动仅Q017/Q018/Q019/Q025
+离线评估回归,tests/evaluate.py --mode offline --run-id offline-stage9-regression,main本地工作分支,0,17/17自动结构通过；10跳过、30未执行,57样本中可离线确定性执行的全部路径,是脚本自检，不是真实模型质量/效果

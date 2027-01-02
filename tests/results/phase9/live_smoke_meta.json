@@ -1,0 +1,7 @@
+{
+    "started_at":  "2027-01-01T20:22:50.4491926+08:00",
+    "finished_at":  "2027-01-01T20:22:54.4711464+08:00",
+    "wall_seconds":  4.018,
+    "exit_code":  0,
+    "log":  "tests/results/phase9/live_smoke_raw.txt"
+}

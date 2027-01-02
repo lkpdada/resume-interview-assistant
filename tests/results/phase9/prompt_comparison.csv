@@ -1,0 +1,5 @@
+﻿run_id,prompt_version,result_label,started_at,wall_duration_seconds,passed,total_cases,failed,timeout,error,attempted_calls,parsed_calls,field_valid_calls,total_tokens_successful_calls,average_call_seconds,max_call_seconds,false_refusals,key_in_archive,note
+live-prompt-v1,v1,live_model,2027-01-01T20:30:05+08:00,28.173,3,3,0,0,0,16,16,16,15619,1.732,4.136,0,False,
+live-prompt-v2,v2,live_model,2027-01-01T20:30:47+08:00,24.632,2,3,1,0,0,16,15,15,15494,1.302,2.739,0,False,v2首次Q019报告无效JSON；成功调用token不含失败调用
+live-prompt-v3,v3,live_model,2027-01-01T20:31:28+08:00,28.502,3,3,0,0,0,18,18,18,25867,1.557,3.88,0,False,
+live-prompt-v2-repeat,v2,live_model,2027-01-01T20:33:15+08:00,24.487,3,3,0,0,0,15,15,15,17732,1.605,2.982,0,False,

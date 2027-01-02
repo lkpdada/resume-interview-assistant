@@ -1,0 +1,12 @@
+﻿=== 阶段8 集成快照（当前分支未提交成果 + PR8三项文件）联调探针 ===
+1) 安全层可导入: True
+2) resume.analyze_resume在安全模块存在时: state= success 模型被调用= True 原手机号/邮箱进入模型messages= True
+3) 对照：interview.start_interview同输入: state= success 原手机号/邮箱进入messages= False 含脱敏占位= True
+4) UI真实接线状态: BackendAdapter.CALL_BINDINGS= {}
+   AUTO_SAVE_BY_UI= True
+   UI引用BackendAdapter.call的源码次数= 0
+   源码中CALL_BINDINGS激活项（去注释后）= []
+   _render_interview使用drill路径: True
+5) 如真实接入UI，两边都会保存的静态证据:
+   引擎: _save_or_error在每个成功start/submit调用 -> history_store.save_session
+   UI: AUTO_SAVE_BY_UI=True且_persist_current_record调用save_session；尚无真实接线所以未实际发生双击双写

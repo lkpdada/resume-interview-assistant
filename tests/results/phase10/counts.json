@@ -1,0 +1,309 @@
+{
+  "record_date": "2027-01-01",
+  "timezone": "Asia/Shanghai",
+  "branch": "feat/tests-safety",
+  "base_commit": "41d734080518b9ef83fc22b5c32955efc4eb6f09",
+  "commit_subject": "合并成员4前端界面与样例演练",
+  "worktree_dirty": true,
+  "python": "3.12.14",
+  "os": "Windows-11-10.0.26200-SP0",
+  "pytest_final": {
+    "total": 210,
+    "passed": 210,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 20.907,
+    "by_module": {
+      "test_contracts": 4,
+      "test_engine_regression": 7,
+      "test_evaluate": 18,
+      "test_history_store": 9,
+      "test_interview": 20,
+      "test_llm_client": 26,
+      "test_member4_ui": 20,
+      "test_prompts": 11,
+      "test_question_bank": 18,
+      "test_safety": 77
+    },
+    "evidence": "tests/results/phase9/pytest-phase9.xml"
+  },
+  "offline_evaluation_stage9": {
+    "run_id": "offline-stage9-regression",
+    "result_label": "offline_simulation",
+    "sample_size": 57,
+    "executed": 17,
+    "passed": 17,
+    "failed": 0,
+    "timeout": 0,
+    "error": 0,
+    "skipped": 10,
+    "not_run": 30,
+    "real_model": false
+  },
+  "real_evaluation": {
+    "runs": 4,
+    "case_attempts": 12,
+    "case_pass": 11,
+    "case_fail": 1,
+    "attempted_calls": 65,
+    "parsed_valid_calls": 64,
+    "successful_call_total_tokens": 74712,
+    "default_temperature": 0.2,
+    "max_tokens": 1024,
+    "requested_model": "deepseek-chat",
+    "observed_response_model": "deepseek-flash",
+    "prompts": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "runs_detail": [
+      {
+        "run_id": "live-prompt-v1",
+        "prompt_version": "v1",
+        "model": "deepseek-chat",
+        "result_label": "live_model",
+        "started_at": "2027-01-01T20:30:05+08:00",
+        "finished_at": "2027-01-01T20:30:33+08:00",
+        "wall_duration_seconds": 28.173372,
+        "summary": 3,
+        "total_cases": 3,
+        "failed": 0,
+        "timeout": 0,
+        "error": 0,
+        "attempted_calls": 16,
+        "parsed_calls": 16,
+        "field_valid_calls": 16,
+        "usage_successful_calls": {
+          "prompt_tokens": 12060,
+          "completion_tokens": 3559,
+          "total_tokens": 15619
+        },
+        "average_call_seconds": 1.7315931875,
+        "median_call_seconds": 1.5818815,
+        "max_call_seconds": 4.135981,
+        "false_refusals": 0,
+        "key_in_archive": false,
+        "cases": [
+          {
+            "case_id": "Q017",
+            "status": "pass",
+            "error_code": null,
+            "calls": 1,
+            "elapsed_seconds": 1.571738
+          },
+          {
+            "case_id": "Q019",
+            "status": "pass",
+            "error_code": null,
+            "calls": 11,
+            "elapsed_seconds": 20.485098
+          },
+          {
+            "case_id": "Q025",
+            "status": "pass",
+            "error_code": null,
+            "calls": 4,
+            "elapsed_seconds": 5.933096
+          }
+        ],
+        "evidence_checks": {
+          "total": 11,
+          "exact_or_contiguous": 11,
+          "missing": []
+        }
+      },
+      {
+        "run_id": "live-prompt-v2",
+        "prompt_version": "v2",
+        "model": "deepseek-chat",
+        "result_label": "live_model",
+        "started_at": "2027-01-01T20:30:47+08:00",
+        "finished_at": "2027-01-01T20:31:11+08:00",
+        "wall_duration_seconds": 24.631711,
+        "summary": 2,
+        "total_cases": 3,
+        "failed": 1,
+        "timeout": 0,
+        "error": 0,
+        "attempted_calls": 16,
+        "parsed_calls": 15,
+        "field_valid_calls": 15,
+        "usage_successful_calls": {
+          "prompt_tokens": 12728,
+          "completion_tokens": 2766,
+          "total_tokens": 15494
+        },
+        "average_call_seconds": 1.3016054666666668,
+        "median_call_seconds": 1.405669,
+        "max_call_seconds": 2.738697,
+        "false_refusals": 0,
+        "key_in_archive": false,
+        "cases": [
+          {
+            "case_id": "Q017",
+            "status": "pass",
+            "error_code": null,
+            "calls": 1,
+            "elapsed_seconds": 1.409543
+          },
+          {
+            "case_id": "Q019",
+            "status": "fail",
+            "error_code": "INVALID_MODEL_OUTPUT",
+            "calls": 11,
+            "elapsed_seconds": 17.307976
+          },
+          {
+            "case_id": "Q025",
+            "status": "pass",
+            "error_code": null,
+            "calls": 4,
+            "elapsed_seconds": 5.722984
+          }
+        ],
+        "evidence_checks": {
+          "total": 1,
+          "exact_or_contiguous": 1,
+          "missing": []
+        }
+      },
+      {
+        "run_id": "live-prompt-v3",
+        "prompt_version": "v3",
+        "model": "deepseek-chat",
+        "result_label": "live_model",
+        "started_at": "2027-01-01T20:31:28+08:00",
+        "finished_at": "2027-01-01T20:31:56+08:00",
+        "wall_duration_seconds": 28.502258,
+        "summary": 3,
+        "total_cases": 3,
+        "failed": 0,
+        "timeout": 0,
+        "error": 0,
+        "attempted_calls": 18,
+        "parsed_calls": 18,
+        "field_valid_calls": 18,
+        "usage_successful_calls": {
+          "prompt_tokens": 21651,
+          "completion_tokens": 4216,
+          "total_tokens": 25867
+        },
+        "average_call_seconds": 1.5566668333333333,
+        "median_call_seconds": 1.6269779999999998,
+        "max_call_seconds": 3.880145,
+        "false_refusals": 0,
+        "key_in_archive": false,
+        "cases": [
+          {
+            "case_id": "Q017",
+            "status": "pass",
+            "error_code": null,
+            "calls": 1,
+            "elapsed_seconds": 1.543751
+          },
+          {
+            "case_id": "Q019",
+            "status": "pass",
+            "error_code": null,
+            "calls": 13,
+            "elapsed_seconds": 19.699793
+          },
+          {
+            "case_id": "Q025",
+            "status": "pass",
+            "error_code": null,
+            "calls": 4,
+            "elapsed_seconds": 7.069231
+          }
+        ],
+        "evidence_checks": {
+          "total": 11,
+          "exact_or_contiguous": 11,
+          "missing": []
+        }
+      },
+      {
+        "run_id": "live-prompt-v2-repeat",
+        "prompt_version": "v2",
+        "model": "deepseek-chat",
+        "result_label": "live_model",
+        "started_at": "2027-01-01T20:33:15+08:00",
+        "finished_at": "2027-01-01T20:33:40+08:00",
+        "wall_duration_seconds": 24.486586,
+        "summary": 3,
+        "total_cases": 3,
+        "failed": 0,
+        "timeout": 0,
+        "error": 0,
+        "attempted_calls": 15,
+        "parsed_calls": 15,
+        "field_valid_calls": 15,
+        "usage_successful_calls": {
+          "prompt_tokens": 14521,
+          "completion_tokens": 3211,
+          "total_tokens": 17732
+        },
+        "average_call_seconds": 1.604706,
+        "median_call_seconds": 1.659537,
+        "max_call_seconds": 2.981896,
+        "false_refusals": 0,
+        "key_in_archive": false,
+        "cases": [
+          {
+            "case_id": "Q017",
+            "status": "pass",
+            "error_code": null,
+            "calls": 1,
+            "elapsed_seconds": 2.163674
+          },
+          {
+            "case_id": "Q019",
+            "status": "pass",
+            "error_code": null,
+            "calls": 10,
+            "elapsed_seconds": 16.627498
+          },
+          {
+            "case_id": "Q025",
+            "status": "pass",
+            "error_code": null,
+            "calls": 4,
+            "elapsed_seconds": 5.50625
+          }
+        ],
+        "evidence_checks": {
+          "total": 11,
+          "exact_or_contiguous": 11,
+          "missing": []
+        }
+      }
+    ]
+  },
+  "manual_review": {
+    "required_reviewers_per_sample": 2,
+    "reviewed_rows": 0,
+    "pending_rows_total": 8,
+    "usable_rate": null,
+    "average_manual_score": null,
+    "note": "四run各Q019/Q025共8个pending模板行；未把AI预审当人工评分"
+  },
+  "known_blockers": [
+    {
+      "id": "PR8",
+      "status": "open/unmerged",
+      "reason": "F1-F4 dependency not in main; PR changes requested"
+    },
+    {
+      "item": "真实前端接线",
+      "status": "unconnected",
+      "reason": "CALL_BINDINGS empty; UI仍样例演练"
+    },
+    {
+      "item": "人工rubric",
+      "status": "pending",
+      "reason": "至少两名真实评审未完成"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+﻿kind,run_id,prompt_version,result_label,network_real_call,model_requested,sample_size,executed,passed,failed,timeout,error,skipped,not_run,attempted_model_calls,parsed_calls,field_valid_calls,successful_call_tokens,wall_seconds,manual_review_status
+offline,offline-stage9-regression,v3,offline_simulation,False,offline-deterministic-fake,57,17,17,0,0,0,10,30,,,,,,not_required_for_deterministic_regression
+real,live-prompt-v1,v1,live_model,True,deepseek-chat,3,3,3,0,0,0,0,0,16,16,16,15619,28.173,pending_human
+real,live-prompt-v2,v2,live_model,True,deepseek-chat,3,3,2,1,0,0,0,0,16,15,15,15494,24.632,pending_human
+real,live-prompt-v3,v3,live_model,True,deepseek-chat,3,3,3,0,0,0,0,0,18,18,18,25867,28.502,pending_human
+real,live-prompt-v2-repeat,v2,live_model,True,deepseek-chat,3,3,3,0,0,0,0,0,15,15,15,17732,24.487,pending_human

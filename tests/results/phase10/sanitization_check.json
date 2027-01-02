@@ -1,0 +1,8 @@
+{
+  "real_key_configured": true,
+  "key_value_printed": false,
+  "key_found_in_results_or_docs": false,
+  "hits": [],
+  "real_inputs": "fictional_deidentified_only",
+  "note": "检索真实Key明文；其他敏感信息由虚构样例+安全守卫约束，非全面DLP审计"
+}

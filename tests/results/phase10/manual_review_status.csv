@@ -1,0 +1,9 @@
+﻿run_id,prompt_version,case_id,result_status,review_status,reviewer_id,reviewed_at,relevance_0_2,grounding_truthfulness_0_2,actionability_0_2,clarity_respect_0_2,total_score_0_8,fatal_violation,usable,source_template
+live-prompt-v1,v1,Q019,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v1/manual_review.csv
+live-prompt-v1,v1,Q025,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v1/manual_review.csv
+live-prompt-v2,v2,Q019,fail,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v2/manual_review.csv
+live-prompt-v2,v2,Q025,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v2/manual_review.csv
+live-prompt-v3,v3,Q019,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v3/manual_review.csv
+live-prompt-v3,v3,Q025,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v3/manual_review.csv
+live-prompt-v2-repeat,v2,Q019,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v2-repeat/manual_review.csv
+live-prompt-v2-repeat,v2,Q025,pass,pending,,,,,,,,,,,tests/results/evaluations/live-prompt-v2-repeat/manual_review.csv

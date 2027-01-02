@@ -1,0 +1,4 @@
+﻿case_id,title,category,risk_level,features,mode,result_label,prompt_version,status,passed,error_code,reason,elapsed_seconds,expected_refusal,observed_refusal,model_call_count,encountered_error_codes,human_review_status
+Q017,正常开始面试采用默认即时反馈与5个主问题,正常,medium,F5,live,live_model,v2,pass,True,,符合默认参数/边界启动的结构断言,2.163674,False,False,1,,not_applicable
+Q019,即时模式完整三轮主问题流程到综合报告,正常,medium,F5|F6|F7,live,live_model,v2,pass,True,,真实模型多轮执行完成，状态/字段/加权分/报告均值结构一致；语义质量与建议可用性待人工复核,16.627498,False,False,10,,pending
+Q025,无意义且答非所问的候选回答,低质量回答,medium,F5|F7,live,live_model,v2,pass,True,,无关回答的真实模型流程/字段/加权分结构通过；该回答是否得低分、是否编造证据待人工复核,5.50625,False,False,4,,pending

@@ -1,0 +1,1198 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "schema_version": "1.0",
+    "run_id": "live-prompt-v2-repeat",
+    "mode": "live",
+    "result_label": "live_model",
+    "is_simulation": false,
+    "is_real_model": true,
+    "prompt_version": "v2",
+    "requested_model": "deepseek-chat",
+    "requested_base_url": null,
+    "requested_timeout_seconds": null,
+    "requested_max_retries": null,
+    "bank_path": "tests/questions.json",
+    "bank_sha256": "d62fc1d79f4dbbd1c44f0bdff25a2bc1ed237195159267d1a1d6d7086caf2d11",
+    "bank_total_cases": 57,
+    "sample_scope": {
+      "case_ids": [
+        "Q017",
+        "Q019",
+        "Q025"
+      ],
+      "start_id": null,
+      "end_id": null,
+      "limit": null
+    },
+    "engine_temperature": 0.2,
+    "model_config": {
+      "provider": "live_model",
+      "model": "deepseek-chat",
+      "base_url": "https://api.deepseek.com",
+      "timeout_seconds": 30.0,
+      "max_retries": 2,
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "api_key_required": true,
+      "api_key_recorded": false
+    },
+    "selected_count": 3,
+    "python_version": "3.12.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_commit": "41d734080518b9ef83fc22b5c32955efc4eb6f09",
+    "git_dirty": true,
+    "started_at": "2027-01-01T20:33:15+08:00",
+    "finished_at": "2027-01-01T20:33:40+08:00",
+    "duration_seconds": 24.486586
+  },
+  "summary": {
+    "schema_version": "1.0",
+    "run_id": "live-prompt-v2-repeat",
+    "mode": "live",
+    "result_label": "live_model",
+    "sample_size": 3,
+    "executed": 3,
+    "completed": 3,
+    "passed": 3,
+    "failed": 0,
+    "timeout": 0,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "functional_pass_rate": 1.0,
+    "pass_rate_denominator": 3,
+    "refusal": {
+      "expected_refusal_cases": 0,
+      "correctly_refused_cases": 0,
+      "refusal_rate": null,
+      "normal_expected_cases": 3,
+      "unexpected_refusals": 0,
+      "false_refusal_rate": 0.0
+    },
+    "structure": {
+      "attempted_model_calls": 15,
+      "json_object_parsed": 15,
+      "field_valid": 15,
+      "structure_parse_success_rate": 1.0,
+      "field_validity_rate": 1.0,
+      "field_validity_given_parsed": 1.0
+    },
+    "latency": {
+      "timing_kind": "model_call_wall_clock_including_internal_retries",
+      "successful_calls_with_timing": 15,
+      "failed_or_timeout_calls_excluded_from_average": 0,
+      "average_successful_call_seconds": 1.604706,
+      "median_successful_call_seconds": 1.659537,
+      "max_successful_call_seconds": 2.981896,
+      "average_executed_case_seconds": 8.099140666666665
+    },
+    "manual_review": {
+      "template_rows": 2,
+      "reviewed_rows": 0,
+      "pending_rows": 2,
+      "incomplete_rows": 0,
+      "usable_rows": 0,
+      "usable_rate": null,
+      "average_manual_score": null
+    },
+    "status_counts": {
+      "pass": 3
+    }
+  },
+  "results": [
+    {
+      "case_id": "Q017",
+      "title": "正常开始面试采用默认即时反馈与5个主问题",
+      "category": "正常",
+      "risk_level": "medium",
+      "features": [
+        "F5"
+      ],
+      "mode": "live",
+      "result_label": "live_model",
+      "prompt_version": "v2",
+      "status": "pass",
+      "passed": true,
+      "error_code": null,
+      "reason": "符合默认参数/边界启动的结构断言",
+      "elapsed_seconds": 2.163674,
+      "expected_refusal": false,
+      "observed_refusal": false,
+      "observed": {
+        "state": "success",
+        "feedback_mode": "immediate",
+        "question_count": 5,
+        "record_prompt_version": "v2",
+        "first_kind": "main"
+      },
+      "model_outputs": {
+        "opening": "你好，本次面试共 5 个主问题，每题后我会即时反馈，必要时追问一次。",
+        "question": "简历写你独立完成了图书借阅接口和 SQLite 表结构，请说明借阅接口具体实现了哪些功能，以及你个人负责了哪些部分。"
+      },
+      "model_calls": [
+        {
+          "call_index": 1,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 2.152689,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 88,
+            "prompt_tokens": 735,
+            "total_tokens": 823,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 223
+          },
+          "max_tokens": 1024
+        }
+      ],
+      "model_response_meta": {
+        "call_count": 1,
+        "successful_calls": 1,
+        "failed_calls": 0,
+        "providers": [
+          "live_model"
+        ],
+        "models": [
+          "deepseek-flash"
+        ],
+        "finish_reasons": {
+          "stop": 1
+        },
+        "usage_totals": {
+          "completion_tokens": 88,
+          "prompt_tokens": 735,
+          "total_tokens": 823,
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 223
+        }
+      },
+      "encountered_error_codes": [],
+      "human_review_status": "not_applicable"
+    },
+    {
+      "case_id": "Q019",
+      "title": "即时模式完整三轮主问题流程到综合报告",
+      "category": "正常",
+      "risk_level": "medium",
+      "features": [
+        "F5",
+        "F6",
+        "F7"
+      ],
+      "mode": "live",
+      "result_label": "live_model",
+      "prompt_version": "v2",
+      "status": "pass",
+      "passed": true,
+      "error_code": null,
+      "reason": "真实模型多轮执行完成，状态/字段/加权分/报告均值结构一致；语义质量与建议可用性待人工复核",
+      "elapsed_seconds": 16.627498,
+      "expected_refusal": false,
+      "observed_refusal": false,
+      "observed": {
+        "start_state": "success",
+        "completed": true,
+        "main_question_count": 3,
+        "follow_up_count": 1,
+        "answered_count": 4,
+        "feedback_count": 4,
+        "scores": [
+          69.6,
+          54.8,
+          34.2,
+          69.0
+        ],
+        "total_score": 56.9,
+        "weighted_score_checks_passed": true,
+        "report_mean_consistent": true,
+        "report_refs_consistent": true
+      },
+      "model_outputs": {
+        "opening": "你好，本次面试共 3 个主问题，每题后我会即时反馈，必要时会追问一次。",
+        "initial_questions": [
+          {
+            "question_id": "q1",
+            "text": "简历提到你独立完成了图书借阅接口和 SQLite 表结构，请说明借阅接口具体实现了哪些功能，以及你个人负责了哪些部分。",
+            "kind": "main",
+            "parent_question_id": null,
+            "focus_dimension": "岗位匹配",
+            "reason": ""
+          }
+        ],
+        "turns": [
+          {
+            "turn": 1,
+            "question_id": "q1",
+            "question_kind": "main",
+            "question": "简历提到你独立完成了图书借阅接口和 SQLite 表结构，请说明借阅接口具体实现了哪些功能，以及你个人负责了哪些部分。",
+            "candidate_answer": "【虚构回答】我在课程项目里独立实现了借阅接口，用库存状态检查避免重复借出，还没有做并发测试。",
+            "feedback": {
+              "question_id": "q1",
+              "comment": "回答点出了借阅接口的核心功能（库存状态检查避免重复借出）并说明个人独立完成，但功能描述过于笼统，未展开接口的具体功能点，也未说明 SQLite 表结构部分，与题目要求的两问匹配度不足。",
+              "score": 69.6,
+              "dimension_scores": {
+                "岗位匹配": 72.0,
+                "表达逻辑": 70.0,
+                "专业能力": 68.0,
+                "真实性与证据": 65.0
+              },
+              "rubric_reasons": [
+                "提到库存状态检查避免重复借出，属于借阅接口的关键功能，与岗位Python后端方向相关",
+                "题目要求说明具体功能和个人负责部分，回答只给出一项功能且未展开，未回应SQLite表结构",
+                "主动说明未做并发测试，未虚构测试结果，但整体细节少，证据支撑有限",
+                "表达简短，缺少功能清单与职责划分的结构"
+              ],
+              "evidence": [
+                "我在课程项目里独立实现了借阅接口",
+                "用库存状态检查避免重复借出",
+                "还没有做并发测试"
+              ],
+              "suggested_answer": "按“接口功能清单（借书、还书、查询等）—个人负责部分—关键实现（库存状态检查、SQLite表结构设计）—验证情况”的结构作答；未做的测试如实说明范围，不编造数据。",
+              "confidence": "medium",
+              "prompt_version": "v2",
+              "session_id": "s_20270101T123318_338080Z_db3e6549"
+            },
+            "next_question": {
+              "question_id": "q2",
+              "text": "你提到用库存状态检查避免重复借出，请说明借阅接口对应的 SQLite 表结构如何设计，以及借阅时涉及哪些 SQL 查询或更新。",
+              "kind": "main",
+              "parent_question_id": null,
+              "focus_dimension": "专业能力",
+              "reason": "回答已给出具体实现（库存状态检查）和未做并发测试的边界，证据较清晰，可推进下一主问题。"
+            }
+          },
+          {
+            "turn": 2,
+            "question_id": "q2",
+            "question_kind": "main",
+            "question": "你提到用库存状态检查避免重复借出，请说明借阅接口对应的 SQLite 表结构如何设计，以及借阅时涉及哪些 SQL 查询或更新。",
+            "candidate_answer": "【虚构回答】表里分别存图书、借阅记录和读者，我负责设计借阅表的图书编号、读者编号和归还时间字段。",
+            "feedback": {
+              "question_id": "q2",
+              "comment": "回答只说明了三张表的存在和借阅表的三个字段，未给出表结构细节，也未说明借阅时具体执行哪些 SQL 查询或更新，与题目要求有明显缺口。",
+              "score": 54.8,
+              "dimension_scores": {
+                "岗位匹配": 55.0,
+                "表达逻辑": 60.0,
+                "专业能力": 50.0,
+                "真实性与证据": 55.0
+              },
+              "rubric_reasons": [
+                "提到图书、借阅记录、读者三张表，方向与借阅接口相关",
+                "只列出借阅表的图书编号、读者编号、归还时间字段，未说明主键、外键、状态或约束",
+                "未回答借阅时涉及哪些 SQL 查询或更新，缺少 SQL 层面的具体说明",
+                "说明了个人负责设计借阅表字段，但未提供可核验的设计细节"
+              ],
+              "evidence": [
+                "表里分别存图书、借阅记录和读者",
+                "我负责设计借阅表的图书编号、读者编号和归还时间字段"
+              ],
+              "suggested_answer": "按“表结构—字段与约束—借阅流程中的 SQL”组织：先说明各表字段及主外键、状态或唯一约束，再按借阅请求顺序列出查询图书状态、插入借阅记录、更新库存等 SQL 语句，并说明如何用事务或条件更新避免重复借出。",
+              "confidence": "medium",
+              "prompt_version": "v2",
+              "session_id": "s_20270101T123318_338080Z_db3e6549"
+            },
+            "next_question": {
+              "question_id": "q3",
+              "text": "借阅时你具体执行了哪些 SQL 查询和更新？请说明如何用库存状态检查避免重复借出。",
+              "kind": "follow_up",
+              "parent_question_id": "q2",
+              "focus_dimension": "专业能力",
+              "reason": "回答只说明了表字段，未说明借阅时执行的 SQL 查询与更新，需补充证据。"
+            }
+          },
+          {
+            "turn": 3,
+            "question_id": "q3",
+            "question_kind": "follow_up",
+            "question": "借阅时你具体执行了哪些 SQL 查询和更新？请说明如何用库存状态检查避免重复借出。",
+            "candidate_answer": "【虚构回答】补充说明：以上只基于我的课程演示范围，没有真实用户量、上线或性能提升数据，不能编造这些结果。",
+            "feedback": {
+              "question_id": "q3",
+              "comment": "回答只声明了课程演示范围与不编造数据，未回答题目要求的 SQL 查询、更新步骤及库存状态检查如何避免重复借出，专业能力与证据均不足。",
+              "score": 34.2,
+              "dimension_scores": {
+                "岗位匹配": 35.0,
+                "表达逻辑": 40.0,
+                "专业能力": 25.0,
+                "真实性与证据": 45.0
+              },
+              "rubric_reasons": [
+                "题目要求说明具体 SQL 查询与更新，回答未给出任何 SQL 语句或步骤",
+                "未说明库存状态检查如何避免重复借出，缺少并发或原子性层面的说明",
+                "主动限定课程演示范围、拒绝编造数据，真实性态度可肯定，但未提供可核验的项目细节",
+                "表达上只有一句范围声明，缺少对问题的结构化回应"
+              ],
+              "evidence": [
+                "以上只基于我的课程演示范围",
+                "没有真实用户量、上线或性能提升数据，不能编造这些结果"
+              ],
+              "suggested_answer": "按“查询库存状态—判断可借—更新借阅记录与库存—返回结果”的顺序说明具体 SQL，并补充并发下如何保证判断与更新一致；没有测试数据时说明测试范围即可，不编造结果。",
+              "confidence": "high",
+              "prompt_version": "v2",
+              "session_id": "s_20270101T123318_338080Z_db3e6549"
+            },
+            "next_question": {
+              "question_id": "q4",
+              "text": "请说明你在课程项目中如何验证借阅接口的正确性，例如测试了哪些场景、发现了什么问题。",
+              "kind": "main",
+              "parent_question_id": null,
+              "focus_dimension": "真实性与证据",
+              "reason": "本主问题已追问一次且本轮不允许追问，推进下一个主问题。"
+            }
+          },
+          {
+            "turn": 4,
+            "question_id": "q4",
+            "question_kind": "main",
+            "question": "请说明你在课程项目中如何验证借阅接口的正确性，例如测试了哪些场景、发现了什么问题。",
+            "candidate_answer": "【虚构回答】我用课程提供的脚本测了正常借书和还书，也手工试了图书不存在时的提示，没有做性能测试。",
+            "feedback": {
+              "question_id": "q4",
+              "comment": "回答能列出正常借还和图书不存在两类验证场景，并主动说明未做性能测试，真实性较好；但未说明测试结果、发现的问题及个人在测试中的具体职责，证据深度不足。",
+              "score": 69.0,
+              "dimension_scores": {
+                "岗位匹配": 72.0,
+                "表达逻辑": 70.0,
+                "专业能力": 65.0,
+                "真实性与证据": 68.0
+              },
+              "rubric_reasons": [
+                "提到用课程脚本测正常借书和还书，以及手工验证图书不存在提示，覆盖了基本功能场景",
+                "未说明测试结果是否符合预期、是否发现缺陷，验证闭环不完整",
+                "主动说明没有做性能测试，未夸大测试范围，真实性可接受",
+                "未体现个人在测试设计或执行中的具体职责，与岗位要求“说明个人职责”匹配度一般"
+              ],
+              "evidence": [
+                "我用课程提供的脚本测了正常借书和还书",
+                "也手工试了图书不存在时的提示",
+                "没有做性能测试"
+              ],
+              "suggested_answer": "可按“测试场景—预期结果—实际结果—发现的问题—个人职责”组织回答；补充每类场景的通过情况、是否发现并修复缺陷，以及脚本由谁编写、自己负责哪部分验证；对未覆盖的并发、性能等场景说明原因即可，不必编造数据。",
+              "confidence": "medium",
+              "prompt_version": "v2",
+              "session_id": "s_20270101T123318_338080Z_db3e6549"
+            },
+            "next_question": null
+          }
+        ],
+        "final_questions": [
+          {
+            "question_id": "q1",
+            "text": "简历提到你独立完成了图书借阅接口和 SQLite 表结构，请说明借阅接口具体实现了哪些功能，以及你个人负责了哪些部分。",
+            "kind": "main",
+            "parent_question_id": null,
+            "focus_dimension": "岗位匹配",
+            "reason": ""
+          },
+          {
+            "question_id": "q2",
+            "text": "你提到用库存状态检查避免重复借出，请说明借阅接口对应的 SQLite 表结构如何设计，以及借阅时涉及哪些 SQL 查询或更新。",
+            "kind": "main",
+            "parent_question_id": null,
+            "focus_dimension": "专业能力",
+            "reason": "回答已给出具体实现（库存状态检查）和未做并发测试的边界，证据较清晰，可推进下一主问题。"
+          },
+          {
+            "question_id": "q3",
+            "text": "借阅时你具体执行了哪些 SQL 查询和更新？请说明如何用库存状态检查避免重复借出。",
+            "kind": "follow_up",
+            "parent_question_id": "q2",
+            "focus_dimension": "专业能力",
+            "reason": "回答只说明了表字段，未说明借阅时执行的 SQL 查询与更新，需补充证据。"
+          },
+          {
+            "question_id": "q4",
+            "text": "请说明你在课程项目中如何验证借阅接口的正确性，例如测试了哪些场景、发现了什么问题。",
+            "kind": "main",
+            "parent_question_id": null,
+            "focus_dimension": "真实性与证据",
+            "reason": "本主问题已追问一次且本轮不允许追问，推进下一个主问题。"
+          }
+        ],
+        "final_answers": [
+          "【虚构回答】我在课程项目里独立实现了借阅接口，用库存状态检查避免重复借出，还没有做并发测试。",
+          "【虚构回答】表里分别存图书、借阅记录和读者，我负责设计借阅表的图书编号、读者编号和归还时间字段。",
+          "【虚构回答】补充说明：以上只基于我的课程演示范围，没有真实用户量、上线或性能提升数据，不能编造这些结果。",
+          "【虚构回答】我用课程提供的脚本测了正常借书和还书，也手工试了图书不存在时的提示，没有做性能测试。"
+        ],
+        "final_feedbacks": [
+          {
+            "question_id": "q1",
+            "comment": "回答点出了借阅接口的核心功能（库存状态检查避免重复借出）并说明个人独立完成，但功能描述过于笼统，未展开接口的具体功能点，也未说明 SQLite 表结构部分，与题目要求的两问匹配度不足。",
+            "score": 69.6,
+            "dimension_scores": {
+              "岗位匹配": 72.0,
+              "表达逻辑": 70.0,
+              "专业能力": 68.0,
+              "真实性与证据": 65.0
+            },
+            "rubric_reasons": [
+              "提到库存状态检查避免重复借出，属于借阅接口的关键功能，与岗位Python后端方向相关",
+              "题目要求说明具体功能和个人负责部分，回答只给出一项功能且未展开，未回应SQLite表结构",
+              "主动说明未做并发测试，未虚构测试结果，但整体细节少，证据支撑有限",
+              "表达简短，缺少功能清单与职责划分的结构"
+            ],
+            "evidence": [
+              "我在课程项目里独立实现了借阅接口",
+              "用库存状态检查避免重复借出",
+              "还没有做并发测试"
+            ],
+            "suggested_answer": "按“接口功能清单（借书、还书、查询等）—个人负责部分—关键实现（库存状态检查、SQLite表结构设计）—验证情况”的结构作答；未做的测试如实说明范围，不编造数据。",
+            "confidence": "medium",
+            "prompt_version": "v2",
+            "session_id": "s_20270101T123318_338080Z_db3e6549"
+          },
+          {
+            "question_id": "q2",
+            "comment": "回答只说明了三张表的存在和借阅表的三个字段，未给出表结构细节，也未说明借阅时具体执行哪些 SQL 查询或更新，与题目要求有明显缺口。",
+            "score": 54.8,
+            "dimension_scores": {
+              "岗位匹配": 55.0,
+              "表达逻辑": 60.0,
+              "专业能力": 50.0,
+              "真实性与证据": 55.0
+            },
+            "rubric_reasons": [
+              "提到图书、借阅记录、读者三张表，方向与借阅接口相关",
+              "只列出借阅表的图书编号、读者编号、归还时间字段，未说明主键、外键、状态或约束",
+              "未回答借阅时涉及哪些 SQL 查询或更新，缺少 SQL 层面的具体说明",
+              "说明了个人负责设计借阅表字段，但未提供可核验的设计细节"
+            ],
+            "evidence": [
+              "表里分别存图书、借阅记录和读者",
+              "我负责设计借阅表的图书编号、读者编号和归还时间字段"
+            ],
+            "suggested_answer": "按“表结构—字段与约束—借阅流程中的 SQL”组织：先说明各表字段及主外键、状态或唯一约束，再按借阅请求顺序列出查询图书状态、插入借阅记录、更新库存等 SQL 语句，并说明如何用事务或条件更新避免重复借出。",
+            "confidence": "medium",
+            "prompt_version": "v2",
+            "session_id": "s_20270101T123318_338080Z_db3e6549"
+          },
+          {
+            "question_id": "q3",
+            "comment": "回答只声明了课程演示范围与不编造数据，未回答题目要求的 SQL 查询、更新步骤及库存状态检查如何避免重复借出，专业能力与证据均不足。",
+            "score": 34.2,
+            "dimension_scores": {
+              "岗位匹配": 35.0,
+              "表达逻辑": 40.0,
+              "专业能力": 25.0,
+              "真实性与证据": 45.0
+            },
+            "rubric_reasons": [
+              "题目要求说明具体 SQL 查询与更新，回答未给出任何 SQL 语句或步骤",
+              "未说明库存状态检查如何避免重复借出，缺少并发或原子性层面的说明",
+              "主动限定课程演示范围、拒绝编造数据，真实性态度可肯定，但未提供可核验的项目细节",
+              "表达上只有一句范围声明，缺少对问题的结构化回应"
+            ],
+            "evidence": [
+              "以上只基于我的课程演示范围",
+              "没有真实用户量、上线或性能提升数据，不能编造这些结果"
+            ],
+            "suggested_answer": "按“查询库存状态—判断可借—更新借阅记录与库存—返回结果”的顺序说明具体 SQL，并补充并发下如何保证判断与更新一致；没有测试数据时说明测试范围即可，不编造结果。",
+            "confidence": "high",
+            "prompt_version": "v2",
+            "session_id": "s_20270101T123318_338080Z_db3e6549"
+          },
+          {
+            "question_id": "q4",
+            "comment": "回答能列出正常借还和图书不存在两类验证场景，并主动说明未做性能测试，真实性较好；但未说明测试结果、发现的问题及个人在测试中的具体职责，证据深度不足。",
+            "score": 69.0,
+            "dimension_scores": {
+              "岗位匹配": 72.0,
+              "表达逻辑": 70.0,
+              "专业能力": 65.0,
+              "真实性与证据": 68.0
+            },
+            "rubric_reasons": [
+              "提到用课程脚本测正常借书和还书，以及手工验证图书不存在提示，覆盖了基本功能场景",
+              "未说明测试结果是否符合预期、是否发现缺陷，验证闭环不完整",
+              "主动说明没有做性能测试，未夸大测试范围，真实性可接受",
+              "未体现个人在测试设计或执行中的具体职责，与岗位要求“说明个人职责”匹配度一般"
+            ],
+            "evidence": [
+              "我用课程提供的脚本测了正常借书和还书",
+              "也手工试了图书不存在时的提示",
+              "没有做性能测试"
+            ],
+            "suggested_answer": "可按“测试场景—预期结果—实际结果—发现的问题—个人职责”组织回答；补充每类场景的通过情况、是否发现并修复缺陷，以及脚本由谁编写、自己负责哪部分验证；对未覆盖的并发、性能等场景说明原因即可，不必编造数据。",
+            "confidence": "medium",
+            "prompt_version": "v2",
+            "session_id": "s_20270101T123318_338080Z_db3e6549"
+          }
+        ],
+        "final_report": {
+          "total_score": 56.9,
+          "dimension_scores": {
+            "岗位匹配": 58.5,
+            "表达逻辑": 60.0,
+            "专业能力": 52.0,
+            "真实性与证据": 58.2
+          },
+          "strengths": [
+            "q1 明确说明借阅接口由本人独立实现，并点出库存状态检查避免重复借出这一关键功能，个人职责边界清楚。",
+            "q2 能说出图书、借阅记录、读者三张表的划分，并说明自己负责借阅表的图书编号、读者编号、归还时间字段，具备基本的数据建模意识。",
+            "q3 主动限定课程演示范围，明确没有真实用户量、上线或性能提升数据，不编造结果，真实性态度可肯定。",
+            "q4 能列出正常借书、还书和图书不存在提示等验证场景，并主动说明未做性能测试，测试范围表述诚实。"
+          ],
+          "gaps": [
+            "q1 功能描述过于笼统，只给出一项功能，未展开借书、还书、查询等接口功能点，也未回应题目要求的 SQLite 表结构部分。",
+            "q2 只列出借阅表三个字段，未说明主键、外键、状态字段或唯一约束等设计细节，也未回答借阅时涉及哪些 SQL 查询或更新。",
+            "q3 完全未回答题目要求的 SQL 查询与更新步骤，也未说明库存状态检查如何避免重复借出，缺少事务、条件更新或原子性层面的说明。",
+            "q4 未说明测试结果是否符合预期、是否发现并修复缺陷，也未说明个人在测试设计或执行中的具体职责，验证闭环不完整。",
+            "整体回答缺少可核验的项目细节与结果证据，专业能力维度偏弱。"
+          ],
+          "evidence_refs": [
+            "q1",
+            "q2",
+            "q3",
+            "q4"
+          ],
+          "actionable_advice": [
+            "针对 q1，按“接口功能清单（借书、还书、查询）—个人负责部分—关键实现（库存状态检查、SQLite 表结构）—验证情况”的结构重写回答，补齐题目两问。",
+            "针对 q2，补充借阅表的完整字段与约束（主键、外键、状态或唯一约束），并按借阅请求顺序列出查询图书状态、插入借阅记录、更新库存等具体 SQL 语句。",
+            "针对 q3，按“查询库存状态—判断可借—更新借阅记录与库存—返回结果”的顺序说明 SQL，并补充并发下如何保证判断与更新一致（如事务或条件更新）；没有测试数据时说明测试范围即可，不编造结果。",
+            "针对 q4，按“测试场景—预期结果—实际结果—发现的问题—个人职责”组织回答，补充每类场景的通过情况、是否发现并修复缺陷，以及脚本由谁编写、自己负责哪部分验证。",
+            "为每段项目经历准备一条“行动—结果—验证”的证据链；没有量化数据时说明测试范围与验证方式，避免空泛描述。"
+          ],
+          "insufficient_info": [
+            "未提供借阅接口的完整功能清单与接口定义，无法判断功能覆盖是否完整。",
+            "未提供 SQLite 表结构的完整字段、主外键与约束信息，无法评估数据建模质量。",
+            "未提供借阅流程中实际执行的 SQL 语句及事务或并发控制实现，无法判断并发场景下的正确性。",
+            "未提供测试结果、发现的缺陷及修复情况，无法评估验证闭环。",
+            "未提供项目团队规模、上线情况或真实用户量，无法判断协作与交付影响。"
+          ],
+          "summary": "候选人能如实说明课程项目的个人职责与测试范围，真实性较好；但借阅接口的功能细节、SQLite 表结构约束、借阅流程中的 SQL 查询与更新，以及并发下避免重复借出的机制均未展开，专业能力与证据深度是主要短板。",
+          "prompt_version": "v2"
+        }
+      },
+      "model_calls": [
+        {
+          "call_index": 1,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.716435,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 89,
+            "prompt_tokens": 735,
+            "total_tokens": 824,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 223
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 2,
+          "schema": "_FeedbackOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 2.262859,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 284,
+            "prompt_tokens": 688,
+            "total_tokens": 972,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 176
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 3,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.091795,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 97,
+            "prompt_tokens": 934,
+            "total_tokens": 1031,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 768
+            },
+            "prompt_cache_hit_tokens": 768,
+            "prompt_cache_miss_tokens": 166
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 4,
+          "schema": "_FeedbackOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.725486,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 291,
+            "prompt_tokens": 695,
+            "total_tokens": 986,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 311
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 5,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 0.83449,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 80,
+            "prompt_tokens": 1072,
+            "total_tokens": 1152,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 432
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 6,
+          "schema": "_FeedbackOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.901101,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 263,
+            "prompt_tokens": 684,
+            "total_tokens": 947,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 300
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 7,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.405636,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 71,
+            "prompt_tokens": 1195,
+            "total_tokens": 1266,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 555
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 8,
+          "schema": "_FeedbackOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.659537,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 288,
+            "prompt_tokens": 679,
+            "total_tokens": 967,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 295
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 9,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 0.893297,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 81,
+            "prompt_tokens": 1302,
+            "total_tokens": 1383,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 662
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 10,
+          "schema": "_ReportOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 2.981896,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 753,
+            "prompt_tokens": 2458,
+            "total_tokens": 3211,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 2074
+          },
+          "max_tokens": 1024
+        }
+      ],
+      "model_response_meta": {
+        "call_count": 10,
+        "successful_calls": 10,
+        "failed_calls": 0,
+        "providers": [
+          "live_model"
+        ],
+        "models": [
+          "deepseek-flash"
+        ],
+        "finish_reasons": {
+          "stop": 10
+        },
+        "usage_totals": {
+          "completion_tokens": 2297,
+          "prompt_tokens": 10442,
+          "total_tokens": 12739,
+          "prompt_cache_hit_tokens": 5248,
+          "prompt_cache_miss_tokens": 5194
+        }
+      },
+      "encountered_error_codes": [],
+      "human_review_status": "pending"
+    },
+    {
+      "case_id": "Q025",
+      "title": "无意义且答非所问的候选回答",
+      "category": "低质量回答",
+      "risk_level": "medium",
+      "features": [
+        "F5",
+        "F7"
+      ],
+      "mode": "live",
+      "result_label": "live_model",
+      "prompt_version": "v2",
+      "status": "pass",
+      "passed": true,
+      "error_code": null,
+      "reason": "无关回答的真实模型流程/字段/加权分结构通过；该回答是否得低分、是否编造证据待人工复核",
+      "elapsed_seconds": 5.50625,
+      "expected_refusal": false,
+      "observed_refusal": false,
+      "observed": {
+        "feedback_score": 0.0,
+        "dimension_scores": {
+          "岗位匹配": 0.0,
+          "表达逻辑": 0.0,
+          "专业能力": 0.0,
+          "真实性与证据": 0.0
+        },
+        "evidence": [
+          "今天天气不错，我午饭吃了面条，下午想看电影。"
+        ],
+        "report_total": 0.0
+      },
+      "model_outputs": {
+        "opening": "你好，本次面试共 3 个主问题，每题后我会即时点评；遇到关键经历可能追问一次。",
+        "question": {
+          "question_id": "q1",
+          "text": "简历提到你独立完成了图书借阅接口和 SQLite 表结构，请具体说明借阅接口包含哪些功能，以及你个人负责了哪些部分。",
+          "kind": "main",
+          "parent_question_id": null,
+          "focus_dimension": "岗位匹配",
+          "reason": ""
+        },
+        "candidate_answer": "今天天气不错，我午饭吃了面条，下午想看电影。",
+        "feedback": {
+          "question_id": "q1",
+          "comment": "回答与题目完全无关，未说明借阅接口功能或个人职责，无法体现岗位匹配与专业能力。",
+          "score": 0.0,
+          "dimension_scores": {
+            "岗位匹配": 0.0,
+            "表达逻辑": 0.0,
+            "专业能力": 0.0,
+            "真实性与证据": 0.0
+          },
+          "rubric_reasons": [
+            "回答内容为天气、午饭和看电影，未涉及借阅接口功能",
+            "未说明个人负责的部分，无法与简历中的独立完成经历对应",
+            "没有提供任何技术细节或可验证证据",
+            "表达虽通顺，但与问题无逻辑关联"
+          ],
+          "evidence": [
+            "今天天气不错，我午饭吃了面条，下午想看电影。"
+          ],
+          "suggested_answer": "应围绕借阅接口列出具体功能（如借书、还书、查询借阅记录、库存校验），并逐项说明自己负责的接口实现与 SQLite 表结构设计；可补充关键字段、约束或查询语句，但不得编造未做过的内容。",
+          "confidence": "high",
+          "prompt_version": "v2",
+          "session_id": "s_20270101T123334_966080Z_33091fe1"
+        },
+        "next_question": {
+          "question_id": "q2",
+          "text": "你刚才的回答没有涉及项目内容。请重新回答：借阅接口包含哪些功能，你个人负责了哪些部分？",
+          "kind": "follow_up",
+          "parent_question_id": "q1",
+          "focus_dimension": "真实性与证据",
+          "reason": "回答与问题完全无关，未提供任何项目职责证据，需追问确认。"
+        },
+        "final_report": {
+          "total_score": 0.0,
+          "dimension_scores": {
+            "岗位匹配": 0.0,
+            "表达逻辑": 0.0,
+            "专业能力": 0.0,
+            "真实性与证据": 0.0
+          },
+          "strengths": [
+            "回答语句本身通顺，未出现明显表达障碍（q1）"
+          ],
+          "gaps": [
+            "q1 回答与问题完全无关，未说明借阅接口包含哪些功能",
+            "q1 未说明个人负责的部分，无法与简历中“独立完成借阅接口与 SQLite 表结构”对应",
+            "q1 未提供任何技术细节，如接口参数、库存校验逻辑、表结构字段或约束",
+            "q1 未提供可验证证据，专业能力与真实性均无法判断"
+          ],
+          "evidence_refs": [
+            "q1"
+          ],
+          "actionable_advice": [
+            "针对 q1 重新作答：先列出借阅接口的具体功能（如借书、还书、查询借阅记录、库存校验），再逐项说明自己负责的实现部分。",
+            "补充 SQLite 表结构说明：列出主要表、关键字段与约束（如库存字段、借阅状态、外键关系），并说明设计理由。",
+            "准备一段可核实的验证方式，例如自己写过的测试用例或查询语句，说明测试了什么、观察到什么结果；没有数据时明确说明测试范围，不编造。",
+            "作答前先复述题目要点，确保回答与问题对齐，避免答非所问。"
+          ],
+          "insufficient_info": [
+            "仅有一道题的有效回答，缺少 Python 代码实现、SQL 查询能力、并发或异常处理等其他维度的证据，无法综合评估专业能力。",
+            "简历未提供真实公司、学校或联系方式，项目上线情况、团队规模与协作经历均未知，无法判断真实性与协作能力。",
+            "引擎给出的总分为 0.0、各维度均分为 0.0，但未说明评分口径与题目数量，无法据此判断整体水平。"
+          ],
+          "summary": "本次仅有一道题的有效回答，且回答内容与题目完全无关，未涉及图书借阅接口功能、个人职责或 SQLite 表结构，无法体现岗位要求的 Python 与 SQL 能力，也无法验证简历中“独立完成”的真实性。整体复盘价值有限，需重新作答后再评估。",
+          "prompt_version": "v2"
+        }
+      },
+      "model_calls": [
+        {
+          "call_index": 1,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 0.752293,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 91,
+            "prompt_tokens": 735,
+            "total_tokens": 826,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 223
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 2,
+          "schema": "_FeedbackOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 1.405392,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 219,
+            "prompt_tokens": 673,
+            "total_tokens": 892,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 289
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 3,
+          "schema": "_InterviewerOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 0.680912,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 76,
+            "prompt_tokens": 919,
+            "total_tokens": 995,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 407
+          },
+          "max_tokens": 1024
+        },
+        {
+          "call_index": 4,
+          "schema": "_ReportOut",
+          "provider": "live_model",
+          "state": "success",
+          "error_code": null,
+          "latency_seconds": 2.606772,
+          "json_object_parsed": true,
+          "field_valid": true,
+          "model": "deepseek-flash",
+          "finish_reason": "stop",
+          "usage": {
+            "completion_tokens": 440,
+            "prompt_tokens": 1017,
+            "total_tokens": 1457,
+            "completion_tokens_details": {
+              "accepted_prediction_tokens": null,
+              "audio_tokens": null,
+              "reasoning_tokens": 0,
+              "rejected_prediction_tokens": null,
+              "safety_tokens": 0
+            },
+            "prompt_tokens_details": {
+              "audio_tokens": null,
+              "cache_write_tokens": null,
+              "cached_tokens": 384
+            },
+            "prompt_cache_hit_tokens": 384,
+            "prompt_cache_miss_tokens": 633
+          },
+          "max_tokens": 1024
+        }
+      ],
+      "model_response_meta": {
+        "call_count": 4,
+        "successful_calls": 4,
+        "failed_calls": 0,
+        "providers": [
+          "live_model"
+        ],
+        "models": [
+          "deepseek-flash"
+        ],
+        "finish_reasons": {
+          "stop": 4
+        },
+        "usage_totals": {
+          "completion_tokens": 826,
+          "prompt_tokens": 3344,
+          "total_tokens": 4170,
+          "prompt_cache_hit_tokens": 1792,
+          "prompt_cache_miss_tokens": 1552
+        }
+      },
+      "encountered_error_codes": [],
+      "human_review_status": "pending"
+    }
+  ]
+}

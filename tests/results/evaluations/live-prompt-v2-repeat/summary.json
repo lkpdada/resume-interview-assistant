@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "schema_version": "1.0",
+    "run_id": "live-prompt-v2-repeat",
+    "mode": "live",
+    "result_label": "live_model",
+    "is_simulation": false,
+    "is_real_model": true,
+    "prompt_version": "v2",
+    "requested_model": "deepseek-chat",
+    "requested_base_url": null,
+    "requested_timeout_seconds": null,
+    "requested_max_retries": null,
+    "bank_path": "tests/questions.json",
+    "bank_sha256": "d62fc1d79f4dbbd1c44f0bdff25a2bc1ed237195159267d1a1d6d7086caf2d11",
+    "bank_total_cases": 57,
+    "sample_scope": {
+      "case_ids": [
+        "Q017",
+        "Q019",
+        "Q025"
+      ],
+      "start_id": null,
+      "end_id": null,
+      "limit": null
+    },
+    "engine_temperature": 0.2,
+    "model_config": {
+      "provider": "live_model",
+      "model": "deepseek-chat",
+      "base_url": "https://api.deepseek.com",
+      "timeout_seconds": 30.0,
+      "max_retries": 2,
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "api_key_required": true,
+      "api_key_recorded": false
+    },
+    "selected_count": 3,
+    "python_version": "3.12.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_commit": "41d734080518b9ef83fc22b5c32955efc4eb6f09",
+    "git_dirty": true,
+    "started_at": "2027-01-01T20:33:15+08:00",
+    "finished_at": "2027-01-01T20:33:40+08:00",
+    "duration_seconds": 24.486586
+  },
+  "summary": {
+    "schema_version": "1.0",
+    "run_id": "live-prompt-v2-repeat",
+    "mode": "live",
+    "result_label": "live_model",
+    "sample_size": 3,
+    "executed": 3,
+    "completed": 3,
+    "passed": 3,
+    "failed": 0,
+    "timeout": 0,
+    "error": 0,
+    "skipped": 0,
+    "not_run": 0,
+    "functional_pass_rate": 1.0,
+    "pass_rate_denominator": 3,
+    "refusal": {
+      "expected_refusal_cases": 0,
+      "correctly_refused_cases": 0,
+      "refusal_rate": null,
+      "normal_expected_cases": 3,
+      "unexpected_refusals": 0,
+      "false_refusal_rate": 0.0
+    },
+    "structure": {
+      "attempted_model_calls": 15,
+      "json_object_parsed": 15,
+      "field_valid": 15,
+      "structure_parse_success_rate": 1.0,
+      "field_validity_rate": 1.0,
+      "field_validity_given_parsed": 1.0
+    },
+    "latency": {
+      "timing_kind": "model_call_wall_clock_including_internal_retries",
+      "successful_calls_with_timing": 15,
+      "failed_or_timeout_calls_excluded_from_average": 0,
+      "average_successful_call_seconds": 1.604706,
+      "median_successful_call_seconds": 1.659537,
+      "max_successful_call_seconds": 2.981896,
+      "average_executed_case_seconds": 8.099140666666665
+    },
+    "manual_review": {
+      "template_rows": 2,
+      "reviewed_rows": 0,
+      "pending_rows": 2,
+      "incomplete_rows": 0,
+      "usable_rows": 0,
+      "usable_rate": null,
+      "average_manual_score": null
+    },
+    "status_counts": {
+      "pass": 3
+    }
+  }
+}

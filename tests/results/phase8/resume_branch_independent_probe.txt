@@ -1,0 +1,33 @@
+﻿=== 成员3 PR8@02405a1 独立只读探针（离线假数据） ===
+1) 正常段落→表格→段落顺序:
+  state= success text= '第一段\n表格A | 表格B\n后续经历'
+2) 纵向合并两行首列:
+  state= success text= '纵向合并 | 第一行\n纵向合并 | 第二行\n独立单元 | 结尾' count(纵向合并)= 2
+3) 2×2区域合并:
+  state= success text= '二乘二合并\n二乘二合并' count(二乘二合并)= 2
+4) 空DOCX / 损坏bytes / pdf伪装docx:
+   empty error PARSE_FAILED
+   corrupt error PARSE_FAILED
+   pdf_as_docx error PARSE_FAILED
+5) 扩展名:
+   虚构.pdf -> error UNSUPPORTED_FORMAT
+   虚构.doc -> error UNSUPPORTED_FORMAT
+   虚构.txt -> error UNSUPPORTED_FORMAT
+   虚构.DOCX -> success None
+   虚构 -> error UNSUPPORTED_FORMAT
+6) 文本长度边界（strip后）:
+   20000 -> True 
+   20001 -> False 简历超过 20000 字，请精简后重试。
+   20000+空格 -> True 
+   空白 -> False 简历不能为空。
+   None -> False 简历必须是文本。
+   数字123 -> False 简历必须是文本。
+7) 统一Prompt入口是否已包含resume_diagnosis:
+   interviewer -> 追问策略与开场约束版（当前）
+   evaluator -> 评分锚点版（当前）
+   coach -> 证据链与优先级建议版（当前）
+   resume_diagnosis -> KeyError '未知角色：resume_diagnosis'
+  内联常量存在: True 内联长度: 671
+8) resume模块是否调用统一安全层 / 敏感输入是否进入模型消息:
+  analyze_resume状态= success 模型被调用= True 原始手机号/邮箱出现在模型messages= True
+  src.safety可导入: False ImportError

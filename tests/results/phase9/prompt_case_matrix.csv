@@ -1,0 +1,13 @@
+﻿run_id,prompt_version,case_id,status,error_code,calls,elapsed_seconds
+live-prompt-v1,v1,Q017,pass,,1,1.572
+live-prompt-v1,v1,Q019,pass,,11,20.485
+live-prompt-v1,v1,Q025,pass,,4,5.933
+live-prompt-v2,v2,Q017,pass,,1,1.41
+live-prompt-v2,v2,Q019,fail,INVALID_MODEL_OUTPUT,11,17.308
+live-prompt-v2,v2,Q025,pass,,4,5.723
+live-prompt-v3,v3,Q017,pass,,1,1.544
+live-prompt-v3,v3,Q019,pass,,13,19.7
+live-prompt-v3,v3,Q025,pass,,4,7.069
+live-prompt-v2-repeat,v2,Q017,pass,,1,2.164
+live-prompt-v2-repeat,v2,Q019,pass,,10,16.627
+live-prompt-v2-repeat,v2,Q025,pass,,4,5.506

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "status": "not_run",
+  "reason": "missing_api_key",
+  "detail": "真实模式未执行：缺少有效LLM_API_KEY。请在本机环境变量或未入库的.env中配置后重跑。",
+  "recorded_at": "2027-01-01T15:01:08+08:00",
+  "run": {
+    "run_id": "live-missing-key-check",
+    "mode": "live",
+    "result_label": "live_model",
+    "is_simulation": false,
+    "is_real_model": true,
+    "prompt_version": "v3",
+    "requested_model": null,
+    "requested_base_url": null,
+    "requested_timeout_seconds": null,
+    "requested_max_retries": null,
+    "bank_path": "tests/questions.json",
+    "bank_sha256": "d62fc1d79f4dbbd1c44f0bdff25a2bc1ed237195159267d1a1d6d7086caf2d11",
+    "bank_total_cases": 57,
+    "sample_scope": {
+      "case_ids": [
+        "Q017"
+      ],
+      "start_id": null,
+      "end_id": null,
+      "limit": null
+    },
+    "engine_temperature": 0.2
+  },
+  "results": [],
+  "note": "真实模式未执行：没有调用模型，也没有回退到离线假模型。"
+}
