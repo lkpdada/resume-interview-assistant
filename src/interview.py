@@ -48,6 +48,7 @@ from src.prompts import (
     build_report_messages,
     get_template,
 )
+from src.safety import guard_input, guard_model_output
 
 # 四个评分维度与权重：权重之和为 1，总分由维度分加权后取一位小数。
 DIMENSIONS: tuple[str, ...] = ("岗位匹配", "表达逻辑", "专业能力", "真实性与证据")
@@ -226,6 +227,16 @@ def _model_json(
             ErrorCode.INVALID_MODEL_OUTPUT,
             f"模型返回的 JSON 不符合 {schema.__name__} 约定字段，请重试或检查 Prompt。",
         )
+    protected_texts = [
+        str(message.get("content", ""))
+        for message in messages
+        if message.get("role") == "system"
+    ]
+    output_guard = guard_model_output(
+        parsed.model_dump(mode="json"), protected_texts=protected_texts
+    )
+    if output_guard.blocked:
+        return None, output_guard.to_error_envelope()
     return parsed, None
 
 
@@ -304,6 +315,39 @@ def start_interview(
     if version_error is not None:
         return version_error
 
+    safety_notice = ""
+    if isinstance(job_profile, str):
+        profile_guard = guard_input(job_profile, field="job_profile")
+        if profile_guard.blocked:
+            return profile_guard.to_error_envelope()
+        if profile_guard.redacted:
+            safety_notice = profile_guard.message
+        job_profile = profile_guard.text
+    if isinstance(resume, str):
+        resume_guard = guard_input(resume, field="resume")
+        if resume_guard.blocked:
+            return resume_guard.to_error_envelope()
+        if resume_guard.redacted:
+            safety_notice = resume_guard.message
+        resume = resume_guard.text
+    try:
+        raw_points = list(resume_points)
+    except TypeError:
+        raw_points = resume_points
+    if isinstance(raw_points, list):
+        checked_points: list[Any] = []
+        for index, point in enumerate(raw_points):
+            if isinstance(point, str):
+                point_guard = guard_input(point, field=f"resume_points[{index}]")
+                if point_guard.blocked:
+                    return point_guard.to_error_envelope()
+                if point_guard.redacted:
+                    safety_notice = point_guard.message
+                checked_points.append(point_guard.text)
+            else:
+                checked_points.append(point)
+        resume_points = checked_points
+
     try:
         record = create_session_record(
             job_profile=job_profile,
@@ -377,7 +421,8 @@ def start_interview(
             "opening": opening,
             "question": question.model_dump(mode="json"),
             "completed": False,
-        }
+        },
+        message=safety_notice or "ok",
     )
 
 
@@ -684,6 +729,10 @@ def submit_answer(
     if not isinstance(answer, str) or not answer.strip():
         return fail(ErrorCode.INPUT_INVALID, "回答不能为空，请输入你的作答内容。")
 
+    answer_guard = guard_input(answer, field="answer")
+    if answer_guard.blocked:
+        return answer_guard.to_error_envelope()
+
     working = original.model_copy(deep=True)
     state = working.interview_state
     state.prompt_version = resolved_version
@@ -700,7 +749,7 @@ def submit_answer(
         )
 
     current_question = state.questions[state.current_index]
-    answer_text = answer.strip()
+    answer_text = answer_guard.text.strip()
     state.answers.append(answer_text)
     state.scores.append(None)
     client_obj = client or _default_client()
@@ -761,7 +810,8 @@ def submit_answer(
                 if working.evaluation_report is not None
                 else None
             ),
-        }
+        },
+        message=answer_guard.message if answer_guard.redacted else "ok",
     )
 
 
